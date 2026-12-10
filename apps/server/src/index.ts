@@ -1,7 +1,8 @@
 import cors from "@fastify/cors";
-import { CLIENT_EVENTS, HelloStatusSchema } from "@team-auction/shared";
+import { HelloStatusSchema, SERVER_EVENTS } from "@team-auction/shared";
 import Fastify from "fastify";
 import { Server as SocketIOServer } from "socket.io";
+import { AuctionTimerManager } from "./auction/timer.js";
 import { createDb, queryServerTime } from "./db/client.js";
 import { registerAuthRoutes } from "./http/auth.js";
 import { registerBudgetRoutes } from "./http/budget.js";
@@ -9,11 +10,9 @@ import { registerImportRoutes } from "./http/import.js";
 import { SlidingWindowRateLimiter } from "./http/rate-limit.js";
 import { registerSettingsRoutes } from "./http/settings.js";
 import { registerTeamRoutes } from "./http/teams.js";
-import {
-  authenticateSocket,
-  authorizeSocketEvent,
-  type SocketWithSession,
-} from "./socket/guard.js";
+import { registerAuctionSocketHandlers } from "./socket/auction-handlers.js";
+import { authenticateSocket, type SocketWithSession } from "./socket/guard.js";
+import { joinEventRooms, publicRoom } from "./socket/rooms.js";
 
 const PORT = Number(process.env["PORT"] ?? 4000);
 const WEB_ORIGIN = process.env["WEB_ORIGIN"] ?? "http://localhost:3000";
@@ -21,6 +20,8 @@ const WEB_ORIGIN = process.env["WEB_ORIGIN"] ?? "http://localhost:3000";
 export async function buildServer(options?: {
   usePglite?: boolean | undefined;
   loginLimiter?: SlidingWindowRateLimiter | undefined;
+  bidLimiter?: SlidingWindowRateLimiter | undefined;
+  nowMs?: (() => number) | undefined;
 }) {
   const app = Fastify({ logger: false });
   await app.register(cors, { origin: WEB_ORIGIN, credentials: true });
@@ -36,6 +37,37 @@ export async function buildServer(options?: {
     cors: { origin: WEB_ORIGIN, credentials: true },
   });
 
+  const timerManager = new AuctionTimerManager({
+    ...(options?.nowMs ? { nowMs: options.nowMs } : {}),
+    onFinalize: (eventId, result) => {
+      const serverNow = new Date().toISOString();
+      if (result.status === "SOLD" && result.sale) {
+        io.to(publicRoom(eventId)).emit(SERVER_EVENTS.LOT_SOLD, {
+          version: result.version,
+          serverNow,
+          lotId: result.lotId,
+          sale: {
+            lotId: result.lotId,
+            juniorId: result.juniorId,
+            juniorName: "",
+            rankLabel: "",
+            teamId: result.sale.teamId,
+            seniorName: result.sale.seniorName,
+            price: result.sale.price,
+            soldAt: result.sale.soldAt,
+          },
+        });
+      } else {
+        io.to(publicRoom(eventId)).emit(SERVER_EVENTS.LOT_UNSOLD, {
+          version: result.version,
+          serverNow,
+          lotId: result.lotId,
+          juniorId: result.juniorId,
+        });
+      }
+    },
+  });
+
   registerAuthRoutes(app, db, io, options?.loginLimiter);
   registerImportRoutes(app, db);
   registerSettingsRoutes(app, db);
@@ -44,35 +76,29 @@ export async function buildServer(options?: {
 
   io.on("connection", async (rawSocket) => {
     const socket = rawSocket as SocketWithSession;
-    await authenticateSocket(db, socket);
+    const user = await authenticateSocket(db, socket);
+    if (user) {
+      joinEventRooms(socket, user);
+    }
 
     try {
       const serverTime = await queryServerTime(db);
       const payload = HelloStatusSchema.parse({ status: "Live", serverTime });
-      socket.emit("hello:status", payload);
+      socket.emit(SERVER_EVENTS.HELLO_STATUS, payload);
     } catch (err) {
       app.log.error(err, "Failed to query DB time on socket connect");
     }
 
-    socket.on(CLIENT_EVENTS.BID_PLACE, async (payload: { clientBidId?: string } | undefined) => {
-      const user = await authorizeSocketEvent(
-        db,
-        socket,
-        ["senior"],
-        CLIENT_EVENTS.BID_PLACE,
-        payload?.clientBidId,
-      );
-      if (!user) return;
-      // Full bid pipeline wired in M3
-    });
+    registerAuctionSocketHandlers(io, db, socket, timerManager, options?.bidLimiter);
   });
 
   app.addHook("onClose", async () => {
+    timerManager.clearAll();
     io.close();
     await close();
   });
 
-  return { app, io, db };
+  return { app, io, db, timerManager };
 }
 
 const isDirectRun =

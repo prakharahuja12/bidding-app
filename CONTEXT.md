@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M3 Auction core (server) (Next task: T3.1)
+**Current Milestone:** M4 Clients (Next task: T4.1)
 
 ## Completed Steps
 
@@ -38,5 +38,12 @@
 - **T2.4–T2.6:** Implemented ranks/settings CRUD (`settings.ts`, hiding internal `P1`/`P2` codes on `/api/ranks`), team config & feasibility (`teams.ts`), and budget calculator (`budget.ts`).
 - Verified `pnpm check` passes all lint, typecheck, and 18 tests across all packages (`apps/server/src/http/m2.test.ts` covers T2.1–T2.6).
 
+### Step 6 — M3 Auction Core (Server) Completed (2026-12-10)
+- **T3.1 & T3.2:** Implemented auction & lot state machine (`apps/server/src/auction/machine.ts`), per-event async serial queue (`serial-queue.ts`), and deterministic seeded queue builder with skip/defer/reorder (`queue.ts`).
+- **T3.3 & T3.5:** Implemented serial transactional bid pipeline (`bids.ts`) with row locks, monotonic `seq`, `clientBidId` idempotency, anti-sniping extension, and atomic sale/unsold finalization (`sales.ts`).
+- **T3.4:** Implemented `AuctionTimerManager` (`timer.ts`) with injectable clock, anti-snipe re-arming, pause/resume preserving remaining ms, and boot rehydration.
+- **T3.6 & T3.7:** Implemented per-role `buildStateSnapshot` projections (`projections.ts`), Socket.IO rooms (`socket/rooms.ts`), and rate-limited `bid:place` + `state:request` handlers (`socket/auction-handlers.ts`).
+- **Verification:** `pnpm check` passed all lint, typecheck, and 24 tests (`7` shared, `1` web, `16` server including `m3.test.ts`), and `pnpm test:sim` passed 10,000 randomized concurrent-bid runs (2,500,000 bids, 175,591 sales, 0 violations).
+
 ## Next Up
-- Start **M3 Auction Core (T3.1–T3.7)**: state machine + restart rehydration, queue builder, serial bid pipeline with row locks & `clientBidId` idempotency, timer + anti-sniping + pause/resume, atomic sale finalization, per-role projections/rooms, rate limiting, and `pnpm test:sim` (10,000 randomized concurrent-bid simulations).
+- **M4 Clients (T4.1–T4.6)** and **M5–M8**: Note that `.agent/MASTER_BRIEF.md` specifies building M4 UI from Figma tokens (`02-frontend-design-brief.md`), or we can proceed with M5/M6 server features (admin undo/override/unsold, audit log & PDF/CSV exports, practice mode & security) and/or build M4 clients from `02-frontend-design-brief.md`.

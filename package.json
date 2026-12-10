@@ -13,7 +13,7 @@
     "test:int": "pnpm --filter @team-auction/server test:int",
     "test:e2e": "echo \"e2e tests added in M4\"",
     "test:load": "echo \"load tests added in M8\"",
-    "test:sim": "echo \"sim tests added in M3\"",
+    "test:sim": "pnpm --filter @team-auction/server test:sim",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:generate": "pnpm --filter @team-auction/server db:generate",
     "db:migrate": "pnpm --filter @team-auction/server db:migrate"
