@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M4 Clients (Next task: T4.1)
+**Current Milestone:** M5 Admin (Next task: T5.1)
 
 ## Completed Steps
 
@@ -45,5 +45,11 @@
 - **T3.6 & T3.7:** Implemented per-role `buildStateSnapshot` projections (`projections.ts`), Socket.IO rooms (`socket/rooms.ts`), and rate-limited `bid:place` + `state:request` handlers (`socket/auction-handlers.ts`).
 - **Verification:** `pnpm check` passed all lint, typecheck, and 24 tests (`7` shared, `1` web, `16` server including `m3.test.ts`), and `pnpm test:sim` passed 10,000 randomized concurrent-bid runs (2,500,000 bids, 175,591 sales, 0 violations).
 
+### Step 7 — M4 Clients Completed (2026-12-10)
+- **T4.1:** Created `apps/web/src/styles/tokens.css` (dark/light theme tokens, 12-team palette, spacing/radius/motion tokens, `prefers-reduced-motion` overrides from `02-frontend-design-brief.md`), `apps/web/app/globals.css`, and `apps/web/src/components/AuctionPrimitives.tsx` (`ConnectionPill`, `TierBadge`, `HammerLine`, `LotStage`, `TeamSeatCard`, `PointsOnlyFooter`).
+- **T4.5:** Implemented `apps/web/src/net/useAuctionClient.ts` and `clock.ts` (snapshot-first reconnect, version-gap recovery, server clock offset math verified with +5 min skew test in `clock.test.ts`, immediate offline bid rejection without queuing, jittered backoff).
+- **T4.2–T4.4 & T4.6:** Built Login (`app/page.tsx`), Waiting Room (`app/waiting/page.tsx`), Bid Screen & My Team Sheet (`app/bid/page.tsx`), Live View & Teams Board (`app/live/page.tsx`), and PWA manifest/icon (`public/manifest.webmanifest`, `public/icon.svg`).
+- Verified `pnpm build` (Next.js 16.5.1 static/app routes `/`, `/waiting`, `/bid`, `/live`) and `pnpm check` (all 26 tests green).
+
 ## Next Up
-- **M4 Clients (T4.1–T4.6)** and **M5–M8**: Note that `.agent/MASTER_BRIEF.md` specifies building M4 UI from Figma tokens (`02-frontend-design-brief.md`), or we can proceed with M5/M6 server features (admin undo/override/unsold, audit log & PDF/CSV exports, practice mode & security) and/or build M4 clients from `02-frontend-design-brief.md`.
+- Start **M5 Admin (T5.1–T5.6)**: server admin commands (`start`, `pause`, `resume`, `next`, `end`, `undoLastSale`, `override`, `assign`, `unsold` second-round 50% / manual / random) + Admin Setup Hub & Admin Console UI.

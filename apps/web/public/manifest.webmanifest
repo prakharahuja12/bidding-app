@@ -1,0 +1,16 @@
+{
+  "name": "Team Auction",
+  "short_name": "TeamAuction",
+  "description": "Live points-only team auction platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1014",
+  "theme_color": "#0E1014",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

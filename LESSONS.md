@@ -3,3 +3,4 @@
 - pnpm 12 blocks `esbuild`/`sharp` lifecycle scripts (`ERR_PNPM_IGNORED_BUILDS`) -> add `allowBuilds` in `pnpm-workspace.yaml`.
 - PGlite cold WASM init can exceed Vitest default 5s timeout -> set `testTimeout: 15000` in `apps/server/vitest.config.ts`.
 - Custom Drizzle SQL migrations with multiple statements fail with `cannot insert multiple commands into a prepared statement` -> separate statements with `--> statement-breakpoint`.
+- `next/font/google` fails in offline/sandboxed `next build` -> use CSS `font-family` stack with `system-ui` fallback in `tokens.css`.

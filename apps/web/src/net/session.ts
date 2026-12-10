@@ -1,0 +1,40 @@
+import type { Role } from "@team-auction/shared";
+
+export interface StoredSession {
+  token: string;
+  user: {
+    id: string;
+    eventId: string;
+    role: Role;
+    name: string;
+  };
+}
+
+const STORAGE_KEY = "ta_session_v1";
+
+export function saveSession(session: StoredSession): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+}
+
+export function loadSession(): StoredSession | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.sessionStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredSession;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSession(): void {
+  if (typeof window === "undefined") return;
+  window.sessionStorage.removeItem(STORAGE_KEY);
+}
+
+export function routeForRole(role: Role): string {
+  if (role === "admin") return "/admin/console";
+  if (role === "senior") return "/bid";
+  return "/live";
+}

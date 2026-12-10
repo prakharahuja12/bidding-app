@@ -1,0 +1,112 @@
+@import "../src/styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text-1);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ta-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  gap: var(--space-4);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.ta-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+.ta-btn-primary {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-chip);
+  border: none;
+  background: var(--color-primary-500);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform var(--dur-micro) ease-out, background-color var(--dur-micro) ease-out;
+}
+
+.ta-btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-400);
+}
+
+.ta-btn-primary:active:not(:disabled) {
+  background: var(--color-primary-600);
+  transform: scale(0.97);
+}
+
+.ta-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ta-btn-secondary {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--color-border);
+  background: var(--color-raised);
+  color: var(--color-text-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes ta-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.ta-reconnecting-pulse {
+  animation: ta-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-reconnecting-pulse {
+    animation: none;
+  }
+  .ta-btn-primary:active:not(:disabled) {
+    transform: none;
+  }
+}
