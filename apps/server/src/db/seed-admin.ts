@@ -14,6 +14,7 @@ async function seedAdmin() {
   const { db, isPglite, close } = createDb();
   try {
     await ensurePgliteMigrated(db, isPglite);
+
     const existing = await db.select().from(events).where(eq(events.mode, "live")).limit(1);
     let eventId = existing[0]?.id;
 
@@ -25,9 +26,33 @@ async function seedAdmin() {
       eventId = created!.id;
 
       await db.insert(ranks).values([
-        { eventId, code: "P1", displayLabel: "Tier 1", baseValue: 100, increment: 10, quickBids: [10, 20, 50], sort: 1 },
-        { eventId, code: "P2", displayLabel: "Tier 2", baseValue: 80, increment: 10, quickBids: [10, 20, 50], sort: 2 },
-        { eventId, code: "P3", displayLabel: "Tier 3", baseValue: 60, increment: 5, quickBids: [5, 10, 20], sort: 3 },
+        {
+          eventId,
+          code: "P1",
+          displayLabel: "Tier 1",
+          baseValue: 100,
+          increment: 10,
+          quickBids: [10, 20, 50],
+          sort: 1,
+        },
+        {
+          eventId,
+          code: "P2",
+          displayLabel: "Tier 2",
+          baseValue: 80,
+          increment: 10,
+          quickBids: [10, 20, 50],
+          sort: 2,
+        },
+        {
+          eventId,
+          code: "P3",
+          displayLabel: "Tier 3",
+          baseValue: 60,
+          increment: 5,
+          quickBids: [5, 10, 20],
+          sort: 3,
+        },
       ]);
     }
 
