@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { createDb } from "./client.js";
+import { createDb, ensurePgliteMigrated } from "./client.js";
 import { events, ranks, users } from "./schema.js";
 import { generateLoginCode, hashLoginCode } from "../http/auth-crypto.js";
 
@@ -11,8 +11,9 @@ if (fs.existsSync(rootEnv) && typeof process.loadEnvFile === "function") {
 }
 
 async function seedAdmin() {
-  const { db, close } = createDb();
+  const { db, isPglite, close } = createDb();
   try {
+    await ensurePgliteMigrated(db, isPglite);
     const existing = await db.select().from(events).where(eq(events.mode, "live")).limit(1);
     let eventId = existing[0]?.id;
 

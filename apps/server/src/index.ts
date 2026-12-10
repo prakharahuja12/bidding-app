@@ -3,7 +3,7 @@ import { HelloStatusSchema, SERVER_EVENTS } from "@team-auction/shared";
 import Fastify from "fastify";
 import { Server as SocketIOServer } from "socket.io";
 import { AuctionTimerManager } from "./auction/timer.js";
-import { createDb, queryServerTime } from "./db/client.js";
+import { createDb, ensurePgliteMigrated, queryServerTime } from "./db/client.js";
 import { registerAdminLiveRoutes } from "./http/admin-live.js";
 import { registerAuditRoutes } from "./http/audit.js";
 import { registerAuthRoutes } from "./http/auth.js";
@@ -37,7 +37,10 @@ export async function buildServer(options?: {
     return payload;
   });
 
-  const { db, close } = createDb({ usePglite: options?.usePglite });
+  const { db, isPglite, close } = createDb({ usePglite: options?.usePglite });
+  if (isDirectRun) {
+    await ensurePgliteMigrated(db, isPglite);
+  }
 
   app.get("/health", async () => {
     const serverTime = await queryServerTime(db);

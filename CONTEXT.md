@@ -78,5 +78,9 @@
 - Updated `apps/server/drizzle.config.ts` and `apps/server/src/index.ts` to load root `.env` automatically via `process.loadEnvFile`.
 - Added `apps/server/src/db/seed-admin.ts` (`pnpm seed:admin`) to create an initial live event, default ranks (`Tier 1`/`Tier 2`/`Tier 3`), and print an admin login code.
 
+### Step 13 — Persistent PGlite Local Dev Mode (2026-12-10)
+- Added `PGLITE_DATA_DIR` file persistence and automatic migration (`ensurePgliteMigrated`) when `USE_PGLITE=true` in `apps/server/src/db/client.ts`, `seed-admin.ts`, and `index.ts` so local dev can run without PostgreSQL service credentials.
+- Updated `.env.example` and `.gitignore` (`data/`).
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

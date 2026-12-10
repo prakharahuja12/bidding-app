@@ -15,6 +15,7 @@ out/
 
 # Logs & test artifacts
 *.log
+data/
 playwright-report/
 test-results/
 coverage/
