@@ -102,5 +102,9 @@
 - Updated `apps/web/app/admin/setup/page.tsx` with dedicated **Add Junior** and **Add Senior** forms, support for headerless plain-name lists in Bulk Add, an Added Participants preview, and replaced "Import" labels with user-friendly "Add" wording.
 - Verified `pnpm check` passes all lint, typecheck, and 37 tests (`apps/server/src/http/m2.test.ts` covers single-add endpoints).
 
+### Step 19 — Server-Side Headerless Name List Support (2026-12-10)
+- Updated `parseCsvRecords` in `apps/server/src/http/import.ts` so headerless plain-name lists (without `name,rank` or `name,budget` headers) are automatically normalized on the server instead of returning `0` imported rows.
+- Added test coverage in `apps/server/src/http/m2.test.ts` and verified `pnpm check` passes all 37 tests.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

@@ -232,6 +232,19 @@ describe("M2 Auth, Role Guards, CSV Import, Ranks, Teams, Budget", () => {
       name: "Single Senior",
       budget: 200,
     });
+
+    // Headerless plain-name list on /api/admin/import/juniors
+    const plainListRes = await app.inject({
+      method: "POST",
+      url: "/api/admin/import/juniors",
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { csv: "Plain Junior One\nPlain Junior Two", commit: true },
+    });
+    expect(plainListRes.statusCode).toBe(200);
+    expect(plainListRes.json<{ validCount: number; committed: boolean }>()).toMatchObject({
+      validCount: 2,
+      committed: true,
+    });
   });
 
   it("T2.1: revoking a code rejects login and invalidates existing session; rate limits repeated bad logins", async () => {

@@ -39,8 +39,28 @@ const AddSeniorBodySchema = z.object({
   budget: z.number().int().nonnegative().default(150),
 });
 
-function parseCsvRecords(csvText: string): Array<Record<string, string>> {
-  return parse(csvText, {
+function parseCsvRecords(
+  csvText: string,
+  fallbackHeader: string,
+  defaultSecondCol?: string,
+): Array<Record<string, string>> {
+  const trimmed = csvText.trim();
+  if (!trimmed) return [];
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const firstCells = (lines[0] ?? "").split(",").map((c) => c.trim().toLowerCase());
+  let normalized = trimmed;
+  if (!firstCells.includes("name")) {
+    normalized = [
+      fallbackHeader,
+      ...lines.map((line) =>
+        line.includes(",") || !defaultSecondCol ? line : `${line},${defaultSecondCol}`,
+      ),
+    ].join("\n");
+  }
+  return parse(normalized, {
     columns: (headers: string[]) => headers.map((h) => h.trim().toLowerCase()),
     bom: true,
     skip_empty_lines: true,
@@ -185,20 +205,31 @@ export function registerImportRoutes(app: FastifyInstance, db: AppDb): void {
       return reply.code(400).send({ code: "INVALID_INPUT", message: "CSV content is required." });
     }
 
-    let records: Array<Record<string, string>>;
-    try {
-      records = parseCsvRecords(parsedBody.data.csv);
-    } catch (err) {
-      return reply.code(400).send({
-        code: "CSV_PARSE_ERROR",
-        message: err instanceof Error ? err.message : "Could not parse CSV.",
-      });
-    }
-
     const eventRanks = await db
       .select()
       .from(ranks)
       .where(eq(ranks.eventId, admin.eventId));
+
+    let records: Array<Record<string, string>>;
+    try {
+      records = parseCsvRecords(
+        parsedBody.data.csv,
+        "name,rank",
+        eventRanks[0]?.displayLabel ?? "Tier 1",
+      );
+    } catch (err) {
+      return reply.code(400).send({
+        code: "CSV_PARSE_ERROR",
+        message: err instanceof Error ? err.message : "Could not parse list.",
+      });
+    }
+
+    if (records.length === 0) {
+      return reply.code(400).send({
+        code: "EMPTY_LIST",
+        message: "Please enter at least one junior name.",
+      });
+    }
 
     const rankLookup = new Map<string, { id: string; displayLabel: string }>();
     for (const r of eventRanks) {
@@ -355,11 +386,22 @@ export function registerImportRoutes(app: FastifyInstance, db: AppDb): void {
 
     let records: Array<Record<string, string>>;
     try {
-      records = parseCsvRecords(parsedBody.data.csv);
+      records = parseCsvRecords(
+        parsedBody.data.csv,
+        "name,budget",
+        String(parsedBody.data.defaultBudget),
+      );
     } catch (err) {
       return reply.code(400).send({
         code: "CSV_PARSE_ERROR",
-        message: err instanceof Error ? err.message : "Could not parse CSV.",
+        message: err instanceof Error ? err.message : "Could not parse list.",
+      });
+    }
+
+    if (records.length === 0) {
+      return reply.code(400).send({
+        code: "EMPTY_LIST",
+        message: "Please enter at least one senior name.",
       });
     }
 
