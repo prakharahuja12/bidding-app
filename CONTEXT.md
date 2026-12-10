@@ -93,5 +93,9 @@
 ### Step 16 — `ADMIN_BOOTSTRAP_CODE` Startup Seeding (2026-12-10)
 - Added `ensureBootstrapAdmin` (`apps/server/src/db/bootstrap.ts`) called on server startup so free-tier Render deployments without Shell access can seed the initial event, default tiers, and admin code via the `ADMIN_BOOTSTRAP_CODE` environment variable.
 
+### Step 17 — Full Setup Hub Tabs Implemented (2026-12-10)
+- Updated `apps/web/app/admin/setup/page.tsx` so all 6 Setup Hub tabs (`participants`, `ranks`, `teams`, `budget`, `settings`, `codes`) render dedicated interactive panels wired to `/api/admin/*` endpoints with error handling.
+- Verified `pnpm check` passes all lint, typecheck, and 36 tests.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.
