@@ -90,9 +90,12 @@ export function registerAuthRoutes(
       payload: {},
     });
 
+    const isProd = process.env["NODE_ENV"] === "production";
     reply.header(
       "Set-Cookie",
-      `ta_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax`,
+      isProd
+        ? `ta_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=None; Secure`
+        : `ta_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax`,
     );
 
     return reply.send({

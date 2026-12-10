@@ -1,0 +1,37 @@
+databases:
+  - name: team-auction-db
+    plan: free
+    databaseName: team_auction
+    user: team_auction
+
+services:
+  - type: web
+    name: team-auction-server
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @team-auction/shared build && pnpm --filter @team-auction/server build
+    startCommand: pnpm db:migrate && pnpm --filter @team-auction/server start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: team-auction-db
+          property: connectionString
+      - key: WEB_ORIGIN
+        value: https://team-auction-web.onrender.com
+
+  - type: web
+    name: team-auction-web
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @team-auction/shared build && pnpm --filter @team-auction/web build
+    startCommand: pnpm --filter @team-auction/web start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_SERVER_URL
+        value: https://team-auction-server.onrender.com

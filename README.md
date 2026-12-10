@@ -35,3 +35,14 @@ Live, mobile-first, points-only auction platform where college seniors bid on ju
    ```bash
    pnpm dev
    ```
+
+## Deploy to Render
+1. Push your repository to GitHub (`prakharahuja12/bidding-app`).
+2. In Render, click **New + → Blueprint**, select `prakharahuja12/bidding-app`, and deploy `render.yaml`.
+3. Once both services are created, verify `WEB_ORIGIN` on `team-auction-server` and `NEXT_PUBLIC_SERVER_URL` on `team-auction-web` match the exact `.onrender.com` URLs (trigger a manual redeploy of `team-auction-web` if `NEXT_PUBLIC_SERVER_URL` changed, since Next.js inlines `NEXT_PUBLIC_*` at build time).
+4. Open the `team-auction-server` **Shell** tab in Render and run:
+   ```bash
+   pnpm seed:admin
+   ```
+   Copy the printed 10-character admin login code and sign in on your `team-auction-web` URL.
+   *(Tip: upgrade `team-auction-server` from `free` to `starter` before event day so the server stays always-on with no spin-down.)*

@@ -85,5 +85,10 @@
   - Updated Login (`app/page.tsx`), Waiting Room (`app/waiting/page.tsx`), Bid Screen & My Team Sheet (`app/bid/page.tsx`), Live View & Teams Board (`app/live/page.tsx`), Big Screen (`app/big-screen/page.tsx`), Admin Console (`app/admin/console/page.tsx`), Admin Setup Hub (`app/admin/setup/page.tsx`), Audit Log (`app/audit/page.tsx`), and Results (`app/results/page.tsx`).
 - Verified `pnpm check` passes all lint, typecheck, and 36 tests (including `tokens.test.ts` confirming zero hard-coded hex colors outside `tokens.css`).
 
+### Step 15 — Render Deployment Blueprint (2026-12-10)
+- Added `render.yaml` Blueprint (`team-auction-db` PostgreSQL, `team-auction-server` Node + WebSockets, `team-auction-web` Next.js).
+- Added production `start` script to `apps/server/package.json` (`node dist/index.js`), updated `apps/web/package.json` `start` (`next start` so `PORT` is respected), added multi-origin `WEB_ORIGIN` CORS support (`apps/server/src/index.ts`), and `SameSite=None; Secure` cookies in production (`apps/server/src/http/auth.ts`).
+- Documented Render deploy & `pnpm seed:admin` steps in `README.md`.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

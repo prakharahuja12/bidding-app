@@ -20,6 +20,7 @@ import { joinEventRooms, publicRoom } from "./socket/rooms.js";
 
 const PORT = Number(process.env["PORT"] ?? 4000);
 const WEB_ORIGIN = process.env["WEB_ORIGIN"] ?? "http://localhost:3000";
+const CORS_ORIGINS = WEB_ORIGIN.split(",").map((o) => o.trim());
 
 export async function buildServer(options?: {
   usePglite?: boolean | undefined;
@@ -28,7 +29,7 @@ export async function buildServer(options?: {
   nowMs?: (() => number) | undefined;
 }) {
   const app = Fastify({ logger: false });
-  await app.register(cors, { origin: WEB_ORIGIN, credentials: true });
+  await app.register(cors, { origin: CORS_ORIGINS, credentials: true });
 
   app.addHook("onSend", async (_req, reply, payload) => {
     reply.header("X-Content-Type-Options", "nosniff");
@@ -48,7 +49,7 @@ export async function buildServer(options?: {
   });
 
   const io = new SocketIOServer(app.server, {
-    cors: { origin: WEB_ORIGIN, credentials: true },
+    cors: { origin: CORS_ORIGINS, credentials: true },
   });
 
   const timerManager = new AuctionTimerManager({
