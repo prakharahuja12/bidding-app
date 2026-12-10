@@ -106,5 +106,9 @@
 - Updated `parseCsvRecords` in `apps/server/src/http/import.ts` so headerless plain-name lists (without `name,rank` or `name,budget` headers) are automatically normalized on the server instead of returning `0` imported rows.
 - Added test coverage in `apps/server/src/http/m2.test.ts` and verified `pnpm check` passes all 37 tests.
 
+### Step 20 — Allow `PUT` & `PATCH` in CORS Preflight (2026-12-10)
+- Updated `@fastify/cors` in `apps/server/src/index.ts` to explicitly allow `PUT`, `PATCH`, `DELETE`, and `OPTIONS` methods (fixing `"Unable to reach the auction server."` on Teams, Ranks, and Settings updates).
+- Logged finding in `LESSONS.md`.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

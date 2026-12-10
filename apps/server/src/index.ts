@@ -30,7 +30,11 @@ export async function buildServer(options?: {
   nowMs?: (() => number) | undefined;
 }) {
   const app = Fastify({ logger: false });
-  await app.register(cors, { origin: CORS_ORIGINS, credentials: true });
+  await app.register(cors, {
+    origin: CORS_ORIGINS,
+    credentials: true,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  });
 
   app.addHook("onSend", async (_req, reply, payload) => {
     reply.header("X-Content-Type-Options", "nosniff");

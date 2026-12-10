@@ -4,3 +4,4 @@
 - PGlite cold WASM init can exceed Vitest default 5s timeout -> set `testTimeout: 15000` in `apps/server/vitest.config.ts`.
 - Custom Drizzle SQL migrations with multiple statements fail with `cannot insert multiple commands into a prepared statement` -> separate statements with `--> statement-breakpoint`.
 - `next/font/google` fails in offline/sandboxed `next build` -> use CSS `font-family` stack with `system-ui` fallback in `tokens.css`.
+- `@fastify/cors` defaults `methods` to `GET,HEAD,POST` (blocking `PUT`/`PATCH` in browser CORS preflight) -> explicitly pass `methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]`.
