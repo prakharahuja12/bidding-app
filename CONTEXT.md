@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M5 Admin (Next task: T5.1)
+**Current Milestone:** M6 Audit and results (Next task: T6.1)
 
 ## Completed Steps
 
@@ -51,5 +51,11 @@
 - **T4.2–T4.4 & T4.6:** Built Login (`app/page.tsx`), Waiting Room (`app/waiting/page.tsx`), Bid Screen & My Team Sheet (`app/bid/page.tsx`), Live View & Teams Board (`app/live/page.tsx`), and PWA manifest/icon (`public/manifest.webmanifest`, `public/icon.svg`).
 - Verified `pnpm build` (Next.js 16.5.1 static/app routes `/`, `/waiting`, `/bid`, `/live`) and `pnpm check` (all 26 tests green).
 
+### Step 8 — M5 Admin Completed (2026-12-10)
+- **T5.3–T5.5:** Implemented atomic undo last sale (`apps/server/src/auction/undo.ts`, refused during live `BIDDING`, refunds exact price, voids sale, requeues lot), admin override bid & manual assignment (`override.ts`, enforcing reserve rule & team capacity), and unsold pool processor (`unsold.ts`, supporting round 2 at 50% base, random draw, and manual assignment fallback).
+- **T5.2:** Added live admin control module (`admin.ts`) and HTTP endpoints + per-role snapshot broadcasts (`http/admin-live.ts`: `/api/admin/monitor`, `start`, `next`, `pause`, `resume`, `end`, `undo`, `override`, `assign`, `unsold`).
+- **T5.1 & T5.6:** Built light-theme Admin Setup Hub (`apps/web/app/admin/setup/page.tsx`) and Admin Console + Real-Time Monitor (`apps/web/app/admin/console/page.tsx`).
+- Verified `pnpm check` passes all lint, typecheck, and 28 tests (`7` shared, `3` web, `18` server including `m5.test.ts`).
+
 ## Next Up
-- Start **M5 Admin (T5.1–T5.6)**: server admin commands (`start`, `pause`, `resume`, `next`, `end`, `undoLastSale`, `override`, `assign`, `unsold` second-round 50% / manual / random) + Admin Setup Hub & Admin Console UI.
+- Start **M6 Audit & Results (T6.1–T6.2)**: audit log viewer & injection-safe CSV export, results & Big Screen (`1920x1080`), PDF & CSV exports matching DB totals (G5), and revocable Public Results share page.

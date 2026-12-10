@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import { Server as SocketIOServer } from "socket.io";
 import { AuctionTimerManager } from "./auction/timer.js";
 import { createDb, queryServerTime } from "./db/client.js";
+import { registerAdminLiveRoutes } from "./http/admin-live.js";
 import { registerAuthRoutes } from "./http/auth.js";
 import { registerBudgetRoutes } from "./http/budget.js";
 import { registerImportRoutes } from "./http/import.js";
@@ -73,6 +74,7 @@ export async function buildServer(options?: {
   registerSettingsRoutes(app, db);
   registerTeamRoutes(app, db);
   registerBudgetRoutes(app, db);
+  registerAdminLiveRoutes(app, db, io, timerManager);
 
   io.on("connection", async (rawSocket) => {
     const socket = rawSocket as SocketWithSession;
