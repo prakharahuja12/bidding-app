@@ -8,6 +8,20 @@
       "when": 1796881030136,
       "tag": "0000_glossy_moon_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796881508861,
+      "tag": "0001_jazzy_ben_parker",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796881523139,
+      "tag": "0002_audit_log_append_only",
+      "breakpoints": true
     }
   ]
 }

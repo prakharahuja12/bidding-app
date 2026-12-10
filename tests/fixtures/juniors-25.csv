@@ -1,0 +1,26 @@
+name,rank,skills,branch,bio
+Aarav Sharma,Tier 1,React;TypeScript,CSE,Full-stack builder
+Ananya Verma,Tier 1,Python;ML,AI,Kaggle finalist
+Rohan Gupta,Tier 1,Go;Docker,CSE,Systems enthusiast
+Diya Patel,Tier 1,Figma;CSS,IT,UI/UX designer
+Kabir Nair,Tier 1,Rust;C++,ECE,Embedded and systems
+Ishita Joshi,Tier 1,Node.js;Postgres,CSE,Backend APIs
+Vihaan Mehta,Tier 1,Flutter;Dart,IT,Mobile apps
+Meera Iyer,Tier 1,PyTorch;NLP,AI,Research intern
+Arjun Reddy,Tier 2,Java;Spring,CSE,Competitive coder
+Sanya Kapoor,Tier 2,React;Next.js,IT,Frontend dev
+Devansh Rao,Tier 2,SQL;PowerBI,ECE,Data analytics
+Nisha Kulkarni,Tier 2,TypeScript;GraphQL,CSE,GraphQL APIs
+Pranav Bansal,Tier 2,Linux;Bash,IT,DevOps learner
+Tanvi Desai,Tier 2,Swift;iOS,CSE,iOS apps
+Aditya Malhotra,Tier 2,C++;DSA,ECE,ICPC regionalist
+Riya Chatterjee,Tier 2,Figma;Motion,IT,Product design
+Karan Saxena,Tier 2,Node.js;Redis,CSE,Realtime apps
+Pooja Menon,Tier 3,HTML;CSS;JS,IT,Web basics
+Siddharth Jain,Tier 3,Python;Flask,CSE,Automation scripts
+Kavya Pillai,Tier 3,Canva;Docs,ECE,Pitch and design
+Harsh Vardhan,Tier 3,C;Arduino,ECE,Hardware hacks
+Neha Agarwal,Tier 3,Java;Android,IT,Android basics
+Omkar Pawar,Tier 3,Git;Testing,CSE,QA and docs
+Sneha Tiwari,Tier 3,Python;Pandas,AI,Data prep
+Yashwant Kumar,Tier 3,React;Tailwind,IT,UI components

@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M1 Contracts, schema, rules engine (Next task: T1.1)
+**Current Milestone:** M2 Auth and setup (Next task: T2.1)
 
 ## Completed Steps
 
@@ -24,5 +24,12 @@
 - **T0.3:** Added `.github/workflows/ci.yml`, `.env.example`, updated `README.md`, `STATE.md`, and `LESSONS.md`.
 - Verified `pnpm check` (lint + typecheck + 4 unit/smoke tests) and `pnpm build` (including Next.js 16.5.1 production build) all pass.
 
+### Step 4 — M1 Contracts, Schema, Rules Engine Completed (2026-12-10)
+- **T1.1:** Frozen shared contracts in `packages/shared/src/contracts/` (`enums.ts`, `settings.ts`, `events.ts`, `index.ts`) and CSV schemas in `packages/shared/src/schemas/csv.ts`.
+- **T1.2:** Created full 10-table Drizzle schema in `apps/server/src/db/schema.ts` with `CHECK (budget_remaining >= 0)`, partial unique index `sales_active_junior_uidx`, bid idempotency unique index `bids_idempotency_uidx`, and append-only `audit_log` trigger (`0001_jazzy_ben_parker.sql`, `0002_audit_log_append_only.sql`). Added seed fixtures (`tests/fixtures/juniors-25.csv`, `tests/fixtures/seniors-5.csv`) and invariant tests (`apps/server/src/db/schema.test.ts`).
+- **T1.3:** Implemented pure rules engine in `packages/shared/src/rules/` (`maxBid`, `minNextBid`, `validateBid`, `feasibility`, `budgetBand`) with unit tests and `fast-check` property tests (`rules.test.ts`).
+- **T1.4:** Built mock server (`apps/server/src/mock/server.ts`, `fixtures.ts`, `server.test.ts`) serving per-role `StateSnapshot` payloads over HTTP and Socket.IO.
+- Verified `pnpm check` passes all lint, typecheck, and 13 unit/integration tests across all packages.
+
 ## Next Up
-- Start **M1 Contracts, Schema, Rules Engine (T1.1–T1.4)**: freeze `packages/shared/src/contracts/**`, expand Drizzle schema + constraints + seed fixtures, implement pure rules engine with `fast-check` property tests, and build the mock server.
+- Start **M2 Auth & Setup (T2.1–T2.6)**: pre-generated login code auth + revocation, role guard matrix, CSV import with validation report, ranks/settings CRUD, team config + feasibility, and budget calculator endpoints.
