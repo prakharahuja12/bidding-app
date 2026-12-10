@@ -61,6 +61,12 @@ function SetupHubInner() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // 01 Participants
+  const [newJuniorName, setNewJuniorName] = useState("");
+  const [newJuniorRankId, setNewJuniorRankId] = useState("");
+  const [newJuniorSkills, setNewJuniorSkills] = useState("");
+  const [newJuniorBranch, setNewJuniorBranch] = useState("");
+  const [newSeniorName, setNewSeniorName] = useState("");
+  const [newSeniorBudget, setNewSeniorBudget] = useState("150");
   const [juniorsCsv, setJuniorsCsv] = useState("");
   const [seniorsCsv, setSeniorsCsv] = useState("");
   const [csvErrors, setCsvErrors] = useState<CsvError[]>([]);
@@ -134,7 +140,19 @@ function SetupHubInner() {
     setStatusMsg(null);
     setErrorMsg(null);
 
-    if (activeTab === "ranks") {
+    if (activeTab === "participants") {
+      void apiCall<{ ranks: RankRow[] }>("GET", "/api/admin/ranks").then((d) => {
+        if (d) {
+          setRanksList(d.ranks);
+          if (d.ranks[0] && !newJuniorRankId) {
+            setNewJuniorRankId(d.ranks[0].id);
+          }
+        }
+      });
+      void apiCall<{ users: UserRow[] }>("GET", "/api/admin/users").then((d) => {
+        if (d) setUsersList(d.users);
+      });
+    } else if (activeTab === "ranks") {
       void apiCall<{ ranks: RankRow[] }>("GET", "/api/admin/ranks").then((d) => {
         if (d) setRanksList(d.ranks);
       });
@@ -170,10 +188,85 @@ function SetupHubInner() {
     }
   }, [activeTab, apiCall, session]);
 
+  async function handleAddSingleJunior() {
+    if (!newJuniorName.trim()) {
+      setErrorMsg("Please enter the junior's name.");
+      return;
+    }
+    const skills = newJuniorSkills
+      .split(/[,;|]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const res = await apiCall<{ junior: { id: string; name: string; rank: string } }>(
+      "POST",
+      "/api/admin/juniors",
+      {
+        name: newJuniorName.trim(),
+        ...(newJuniorRankId ? { rankId: newJuniorRankId } : {}),
+        skills,
+        branch: newJuniorBranch.trim() || null,
+      },
+    );
+    if (res) {
+      setNewJuniorName("");
+      setNewJuniorSkills("");
+      setNewJuniorBranch("");
+      setStatusMsg(`Added junior: ${res.junior.name} (${res.junior.rank}).`);
+      const refreshed = await apiCall<{ users: UserRow[] }>("GET", "/api/admin/users");
+      if (refreshed) setUsersList(refreshed.users);
+    }
+  }
+
+  async function handleAddSingleSenior() {
+    if (!newSeniorName.trim()) {
+      setErrorMsg("Please enter the senior's name.");
+      return;
+    }
+    const budget = Number(newSeniorBudget.trim() || "150");
+    const res = await apiCall<{ senior: { id: string; name: string; budget: number } }>(
+      "POST",
+      "/api/admin/seniors",
+      {
+        name: newSeniorName.trim(),
+        budget: Number.isInteger(budget) && budget >= 0 ? budget : 150,
+      },
+    );
+    if (res) {
+      setNewSeniorName("");
+      setStatusMsg(`Added senior: ${res.senior.name} (${res.senior.budget} pts).`);
+      const refreshed = await apiCall<{ users: UserRow[] }>("GET", "/api/admin/users");
+      if (refreshed) setUsersList(refreshed.users);
+    }
+  }
+
+  function normalizeBulkCsv(raw: string, kind: "juniors" | "seniors"): string {
+    const trimmed = raw.trim();
+    if (!trimmed) return "";
+    const firstLine = trimmed.split(/\r?\n/)[0]?.toLowerCase() ?? "";
+    if (firstLine.includes("name")) {
+      return trimmed;
+    }
+    // Support typing plain names (one per line) without CSV headers
+    const defaultTier = ranksList[0]?.displayLabel ?? "Tier 1";
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (kind === "juniors") {
+      return [
+        "name,rank",
+        ...lines.map((l) => (l.includes(",") ? l : `${l},${defaultTier}`)),
+      ].join("\n");
+    }
+    return ["name,budget", ...lines.map((l) => (l.includes(",") ? l : `${l},150`))].join("\n");
+  }
+
   async function handleImport(kind: "juniors" | "seniors", commit: boolean) {
     setCsvErrors([]);
     setStatusMsg(null);
-    const csv = kind === "juniors" ? juniorsCsv : seniorsCsv;
+    setErrorMsg(null);
+    const rawCsv = kind === "juniors" ? juniorsCsv : seniorsCsv;
+    const csv = normalizeBulkCsv(rawCsv, kind);
     const res = await fetch(`${serverUrl}/api/admin/import/${kind}`, {
       method: "POST",
       headers: {
@@ -194,11 +287,15 @@ function SetupHubInner() {
       setCsvErrors(data.errors);
       setStatusMsg(`Found ${data.errorCount} error(s). Nothing was saved.`);
     } else if (!res.ok) {
-      setErrorMsg(data.message ?? "Import failed.");
+      setErrorMsg(data.message ?? "Could not add list.");
     } else if (data.committed) {
-      setStatusMsg(`Imported ${data.validCount} ${kind}.`);
+      setStatusMsg(`Added ${data.validCount} ${kind}.`);
+      if (kind === "juniors") setJuniorsCsv("");
+      else setSeniorsCsv("");
+      const refreshed = await apiCall<{ users: UserRow[] }>("GET", "/api/admin/users");
+      if (refreshed) setUsersList(refreshed.users);
     } else {
-      setStatusMsg(`Validated ${data.validCount} ${kind} rows (ready to commit).`);
+      setStatusMsg(`Validated ${data.validCount} ${kind} rows (ready to add).`);
     }
   }
 
@@ -326,7 +423,7 @@ function SetupHubInner() {
       eyebrow="SETUP HUB  /  PRE-EVENT CONFIGURATION"
       badge={activeTab.toUpperCase()}
       title="Admin Setup Hub"
-      subtitle="Import participants, configure ranks & teams, verify budgets, and issue login codes."
+      subtitle="Add participants, configure ranks & teams, verify budgets, and issue login codes."
       actions={
         <Link
           href="/admin/console"
@@ -351,53 +448,145 @@ function SetupHubInner() {
       {activeTab === "participants" && (
         <>
           <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
+            <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+                Add Junior
+              </h2>
+              <input
+                type="text"
+                placeholder="Junior full name"
+                value={newJuniorName}
+                onChange={(e) => setNewJuniorName(e.target.value)}
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+              />
+              <select
+                value={newJuniorRankId}
+                onChange={(e) => setNewJuniorRankId(e.target.value)}
+                aria-label="Junior tier"
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)", background: "var(--color-surface)" }}
+              >
+                {ranksList.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.displayLabel} (Base {r.baseValue})
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Skills (optional, e.g. React, Python)"
+                value={newJuniorSkills}
+                onChange={(e) => setNewJuniorSkills(e.target.value)}
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+              />
+              <input
+                type="text"
+                placeholder="Branch (optional, e.g. CSE)"
+                value={newJuniorBranch}
+                onChange={(e) => setNewJuniorBranch(e.target.value)}
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+              />
+              <button type="button" className="ta-btn-primary" onClick={handleAddSingleJunior}>
+                Add Junior
+              </button>
+            </div>
+
+            <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+                Add Senior
+              </h2>
+              <input
+                type="text"
+                placeholder="Senior / Team name"
+                value={newSeniorName}
+                onChange={(e) => setNewSeniorName(e.target.value)}
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+              />
+              <input
+                type="number"
+                placeholder="Starting budget (points)"
+                value={newSeniorBudget}
+                onChange={(e) => setNewSeniorBudget(e.target.value)}
+                style={{ minHeight: "44px", padding: "0 10px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+              />
+              <button type="button" className="ta-btn-primary" onClick={handleAddSingleSenior}>
+                Add Senior
+              </button>
+            </div>
+          </section>
+
+          <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
             <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
-                Import Juniors CSV
+                Bulk Add Juniors
               </h2>
               <textarea
-                rows={6}
-                placeholder="name,rank,skills,branch,bio"
+                rows={5}
+                placeholder="Type names (one per line) or paste CSV: name,rank,skills,branch,bio"
                 value={juniorsCsv}
                 onChange={(e) => setJuniorsCsv(e.target.value)}
                 style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
               />
               <div style={{ display: "flex", gap: "8px" }}>
                 <button type="button" className="ta-btn-secondary" onClick={() => handleImport("juniors", false)}>
-                  Validate
+                  Check List
                 </button>
                 <button type="button" className="ta-btn-primary" onClick={() => handleImport("juniors", true)}>
-                  Commit Juniors
+                  Add All Juniors
                 </button>
               </div>
             </div>
 
             <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
-                Import Seniors CSV
+                Bulk Add Seniors
               </h2>
               <textarea
-                rows={6}
-                placeholder="name,budget"
+                rows={5}
+                placeholder="Type names (one per line) or paste CSV: name,budget"
                 value={seniorsCsv}
                 onChange={(e) => setSeniorsCsv(e.target.value)}
                 style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
               />
               <div style={{ display: "flex", gap: "8px" }}>
                 <button type="button" className="ta-btn-secondary" onClick={() => handleImport("seniors", false)}>
-                  Validate
+                  Check List
                 </button>
                 <button type="button" className="ta-btn-primary" onClick={() => handleImport("seniors", true)}>
-                  Commit Seniors
+                  Add All Seniors
                 </button>
               </div>
             </div>
           </section>
 
+          {usersList.length > 0 && (
+            <section className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "18px" }}>
+                Added Participants ({usersList.filter((u) => u.role !== "admin").length})
+              </h2>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {usersList
+                  .filter((u) => u.role !== "admin")
+                  .map((u) => (
+                    <span
+                      key={u.id}
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "var(--radius-chip)",
+                        background: "var(--color-raised)",
+                        fontSize: "13px",
+                      }}
+                    >
+                      {u.name} ({u.role})
+                    </span>
+                  ))}
+              </div>
+            </section>
+          )}
+
           {csvErrors.length > 0 && (
             <section className="ta-card">
               <h2 style={{ margin: "0 0 8px", fontSize: "18px", color: "var(--color-error)" }}>
-                CSV Validation Errors
+                List Validation Errors
               </h2>
               <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
                 <thead>

@@ -210,6 +210,30 @@ describe("M2 Auth, Role Guards, CSV Import, Ranks, Teams, Budget", () => {
     expect(budgetRes.json<{ totalBudgets: number; band: string }>().totalBudgets).toBe(750);
   });
 
+  it("T2.3b: adds single junior and senior by name", async () => {
+    const singleJunior = await app.inject({
+      method: "POST",
+      url: "/api/admin/juniors",
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { name: "Single Junior" },
+    });
+    expect(singleJunior.statusCode).toBe(200);
+    expect(singleJunior.json<{ junior: { name: string } }>().junior.name).toBe("Single Junior");
+
+    const singleSenior = await app.inject({
+      method: "POST",
+      url: "/api/admin/seniors",
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { name: "Single Senior", budget: 200 },
+    });
+    expect(singleSenior.statusCode).toBe(200);
+    expect(singleSenior.json<{ senior: { name: string; budget: number } }>().senior).toEqual({
+      id: expect.any(String),
+      name: "Single Senior",
+      budget: 200,
+    });
+  });
+
   it("T2.1: revoking a code rejects login and invalidates existing session; rate limits repeated bad logins", async () => {
     // Revoke junior
     const revRes = await app.inject({

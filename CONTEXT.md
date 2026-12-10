@@ -97,5 +97,10 @@
 - Updated `apps/web/app/admin/setup/page.tsx` so all 6 Setup Hub tabs (`participants`, `ranks`, `teams`, `budget`, `settings`, `codes`) render dedicated interactive panels wired to `/api/admin/*` endpoints with error handling.
 - Verified `pnpm check` passes all lint, typecheck, and 36 tests.
 
+### Step 18 — Add Junior/Senior by Name & Friendly "Add" Labels (2026-12-10)
+- Added `POST /api/admin/juniors` and `POST /api/admin/seniors` in `apps/server/src/http/import.ts` so juniors and seniors can be added directly by typing a name.
+- Updated `apps/web/app/admin/setup/page.tsx` with dedicated **Add Junior** and **Add Senior** forms, support for headerless plain-name lists in Bulk Add, an Added Participants preview, and replaced "Import" labels with user-friendly "Add" wording.
+- Verified `pnpm check` passes all lint, typecheck, and 37 tests (`apps/server/src/http/m2.test.ts` covers single-add endpoints).
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

@@ -26,6 +26,19 @@ const ImportSeniorsBodySchema = z.object({
   defaultBudget: z.number().int().nonnegative().default(150),
 });
 
+const AddJuniorBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120),
+  rankId: z.string().uuid().optional(),
+  skills: z.array(z.string().trim().min(1)).optional().default([]),
+  branch: z.string().trim().max(80).nullable().optional().default(null),
+  bio: z.string().trim().max(500).nullable().optional().default(null),
+});
+
+const AddSeniorBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120),
+  budget: z.number().int().nonnegative().default(150),
+});
+
 function parseCsvRecords(csvText: string): Array<Record<string, string>> {
   return parse(csvText, {
     columns: (headers: string[]) => headers.map((h) => h.trim().toLowerCase()),
@@ -37,6 +50,132 @@ function parseCsvRecords(csvText: string): Array<Record<string, string>> {
 }
 
 export function registerImportRoutes(app: FastifyInstance, db: AppDb): void {
+  app.post("/api/admin/juniors", async (req, reply) => {
+    const admin = await requireRole(db, req, reply, ["admin"], "admin:addJunior");
+    if (!admin) return;
+
+    const parsed = AddJuniorBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        code: "INVALID_INPUT",
+        message: parsed.error.issues[0]?.message ?? "Please enter a valid junior name.",
+      });
+    }
+
+    const existing = await db
+      .select({ name: users.name })
+      .from(users)
+      .where(and(eq(users.eventId, admin.eventId), eq(users.role, "junior")));
+    if (existing.some((u) => u.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
+      return reply.code(400).send({
+        code: "DUPLICATE_NAME",
+        message: `Junior "${parsed.data.name}" already exists.`,
+      });
+    }
+
+    const eventRanks = await db
+      .select()
+      .from(ranks)
+      .where(eq(ranks.eventId, admin.eventId));
+    const targetRank = parsed.data.rankId
+      ? eventRanks.find((r) => r.id === parsed.data.rankId)
+      : eventRanks[0];
+
+    if (!targetRank) {
+      return reply.code(400).send({
+        code: "NO_RANK",
+        message: "Please configure at least one rank first.",
+      });
+    }
+
+    const created = await db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({
+          eventId: admin.eventId,
+          role: "junior",
+          name: parsed.data.name,
+          skills: parsed.data.skills,
+          branch: parsed.data.branch,
+          bio: parsed.data.bio,
+        })
+        .returning();
+
+      await tx.insert(juniors).values({
+        userId: user!.id,
+        eventId: admin.eventId,
+        rankId: targetRank.id,
+      });
+
+      await writeAuditLog(tx as unknown as AppDb, {
+        eventId: admin.eventId,
+        actorId: admin.id,
+        actorRole: admin.role,
+        action: "admin:add_junior",
+        payload: { juniorId: user!.id, name: parsed.data.name, rank: targetRank.displayLabel },
+      });
+
+      return user!;
+    });
+
+    return reply.send({ junior: { id: created.id, name: created.name, rank: targetRank.displayLabel } });
+  });
+
+  app.post("/api/admin/seniors", async (req, reply) => {
+    const admin = await requireRole(db, req, reply, ["admin"], "admin:addSenior");
+    if (!admin) return;
+
+    const parsed = AddSeniorBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        code: "INVALID_INPUT",
+        message: parsed.error.issues[0]?.message ?? "Please enter a valid senior name.",
+      });
+    }
+
+    const existing = await db
+      .select({ name: users.name })
+      .from(users)
+      .where(and(eq(users.eventId, admin.eventId), eq(users.role, "senior")));
+    if (existing.some((u) => u.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
+      return reply.code(400).send({
+        code: "DUPLICATE_NAME",
+        message: `Senior "${parsed.data.name}" already exists.`,
+      });
+    }
+
+    const created = await db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({
+          eventId: admin.eventId,
+          role: "senior",
+          name: parsed.data.name,
+        })
+        .returning();
+
+      await tx.insert(teams).values({
+        eventId: admin.eventId,
+        seniorId: user!.id,
+        capacity: 1,
+        budgetInitial: parsed.data.budget,
+        budgetRemaining: parsed.data.budget,
+      });
+
+      await writeAuditLog(tx as unknown as AppDb, {
+        eventId: admin.eventId,
+        actorId: admin.id,
+        actorRole: admin.role,
+        action: "admin:add_senior",
+        payload: { seniorId: user!.id, name: parsed.data.name, budget: parsed.data.budget },
+      });
+
+      return user!;
+    });
+
+    return reply.send({ senior: { id: created.id, name: created.name, budget: parsed.data.budget } });
+  });
+
   app.post("/api/admin/import/juniors", async (req, reply) => {
     const admin = await requireRole(db, req, reply, ["admin"], "admin:importJuniors");
     if (!admin) return;

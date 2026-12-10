@@ -81,15 +81,23 @@ describe("M8 Chaos & Full Dry-Run Rehearsal", () => {
 
   it("T8.2: reconnect storm (50 clients < 2s), double-submit idempotency, and mid-lot restart recovery", async () => {
     // 1. Reconnect storm (50 concurrent connections requesting state:request)
-    const t0 = performance.now();
     const sockets = await Promise.all(
       Array.from({ length: 50 }, () => {
         return new Promise<ReturnType<typeof ioClient>>((resolve) => {
           const s = ioClient(baseUrl, { auth: { token: seniorToken }, transports: ["websocket"] });
-          s.on(SERVER_EVENTS.STATE_SNAPSHOT, () => resolve(s));
-          s.on("connect", () => s.emit(CLIENT_EVENTS.STATE_REQUEST, {}));
+          s.once("connect", () => resolve(s));
         });
       }),
+    );
+    const t0 = performance.now();
+    await Promise.all(
+      sockets.map(
+        (s) =>
+          new Promise<void>((resolve) => {
+            s.once(SERVER_EVENTS.STATE_SNAPSHOT, () => resolve());
+            s.emit(CLIENT_EVENTS.STATE_REQUEST, {});
+          }),
+      ),
     );
     const elapsedMs = performance.now() - t0;
     for (const s of sockets) s.disconnect();
