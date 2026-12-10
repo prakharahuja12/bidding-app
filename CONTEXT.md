@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M7 Practice and hardening (Next task: T7.1)
+**Current Milestone:** M8 Load, chaos, deploy (Next task: T8.1)
 
 ## Completed Steps
 
@@ -62,5 +62,11 @@
 - **T6.2:** Implemented results calculation, CSV export, and `pdfkit` PDF export matching DB totals (`apps/server/src/exports/results.ts`, `http/results.ts`), revocable share tokens (`/api/public/results/:token` with `X-Robots-Tag: noindex, nofollow` and strict PII allow-list), Big Screen (`apps/web/app/big-screen/page.tsx`), Results page (`apps/web/app/results/page.tsx`), and Public Results page (`apps/web/app/share/[token]/page.tsx`).
 - Verified `pnpm check` (30 tests across all packages including `m6.test.ts`) and `pnpm build` (all 11 Next.js routes).
 
+### Step 10 — M7 Practice & Hardening Completed (2026-12-10)
+- **T7.1:** Implemented isolated practice event creation (`/api/admin/practice/create`) and typed-confirmation event reset (`/api/admin/event/reset`) in `apps/server/src/http/practice.ts`.
+- **T7.2:** Added security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`) in `apps/server/src/index.ts`, plus full role × route matrix & practice isolation tests in `apps/server/src/security/m7.test.ts`.
+- **T7.3:** Added design token hygiene & `PointsOnlyFooter` verification tests in `apps/web/src/tokens.test.ts`.
+- Verified `pnpm check` passes all lint, typecheck, and 34 tests (`7` shared, `5` web, `22` server).
+
 ## Next Up
-- Start **M7 Practice & Hardening (T7.1–T7.3)**: practice mode isolation & typed-confirmation event reset, full role × event security matrix & leak tests, and accessibility pass.
+- Start **M8 Load, Chaos & Rehearsal (T8.1–T8.3)**: Socket.IO load test (250 spectators + 20 bidders measuring p95 bid→broadcast latency G2), chaos tests (mid-lot restart, reconnect storm G3, double-submit), and full dry-run rehearsal (G4).

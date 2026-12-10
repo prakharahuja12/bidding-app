@@ -9,6 +9,7 @@ import { registerAuditRoutes } from "./http/audit.js";
 import { registerAuthRoutes } from "./http/auth.js";
 import { registerBudgetRoutes } from "./http/budget.js";
 import { registerImportRoutes } from "./http/import.js";
+import { registerPracticeRoutes } from "./http/practice.js";
 import { SlidingWindowRateLimiter } from "./http/rate-limit.js";
 import { registerResultsRoutes } from "./http/results.js";
 import { registerSettingsRoutes } from "./http/settings.js";
@@ -28,6 +29,13 @@ export async function buildServer(options?: {
 }) {
   const app = Fastify({ logger: false });
   await app.register(cors, { origin: WEB_ORIGIN, credentials: true });
+
+  app.addHook("onSend", async (_req, reply, payload) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    return payload;
+  });
 
   const { db, close } = createDb({ usePglite: options?.usePglite });
 
@@ -79,6 +87,7 @@ export async function buildServer(options?: {
   registerAdminLiveRoutes(app, db, io, timerManager);
   registerAuditRoutes(app, db);
   registerResultsRoutes(app, db);
+  registerPracticeRoutes(app, db);
 
   io.on("connection", async (rawSocket) => {
     const socket = rawSocket as SocketWithSession;
