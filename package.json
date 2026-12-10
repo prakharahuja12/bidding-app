@@ -16,7 +16,8 @@
     "test:sim": "pnpm --filter @team-auction/server test:sim",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:generate": "pnpm --filter @team-auction/server db:generate",
-    "db:migrate": "pnpm --filter @team-auction/server db:migrate"
+    "db:migrate": "pnpm --filter @team-auction/server db:migrate",
+    "seed:admin": "pnpm --filter @team-auction/server seed:admin"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -122,6 +122,12 @@ const isDirectRun =
   import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop() ?? "");
 
 if (isDirectRun) {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const rootEnv = path.resolve(process.cwd(), "../../.env");
+  if (fs.existsSync(rootEnv) && typeof process.loadEnvFile === "function") {
+    process.loadEnvFile(rootEnv);
+  }
   const { app } = await buildServer();
   await app.listen({ port: PORT, host: "0.0.0.0" });
 }

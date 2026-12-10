@@ -74,5 +74,9 @@
 - **T8.3 (G4):** Built end-to-end dry-run rehearsal test (5 seniors, 25 juniors, 3 ranks via HTTP APIs through results & totals verification).
 - **All Milestones Complete:** `pnpm check` (36 tests), `pnpm test:sim` (10,000 runs, 0 violations), `pnpm test:load` (250 spectators + 20 bidders), and `pnpm build` (all 11 Next.js routes) all pass.
 
+### Step 12 — Root `.env` Loading & `seed:admin` Script (2026-12-10)
+- Updated `apps/server/drizzle.config.ts` and `apps/server/src/index.ts` to load root `.env` automatically via `process.loadEnvFile`.
+- Added `apps/server/src/db/seed-admin.ts` (`pnpm seed:admin`) to create an initial live event, default ranks (`Tier 1`/`Tier 2`/`Tier 3`), and print an admin login code.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.
