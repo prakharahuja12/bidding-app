@@ -1,0 +1,8 @@
+- D1 Budgets hidden by default; admin toggle (strategy and transparency choice).
+- D2 Fixed team size; capacity per team stored so uneven totals work.
+- D3 Juniors see neutral tier labels (Tier 1/2/3), never P1/P2.
+- D4 Login by pre-generated code; no email OTP.
+- D5 Unsold: second round at 50% base; leftovers to manual assignment (assumption Q7).
+- D6 Presentation order: shuffled within rank.
+- D7 Single server instance; no Redis (college scale; simpler correctness).
+- Points are integers; never floats; no real-money code.
