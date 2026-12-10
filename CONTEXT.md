@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M8 Load, chaos, deploy (Next task: T8.1)
+**Current Milestone:** M0–M8 Complete (All milestones implemented and verified)
 
 ## Completed Steps
 
@@ -68,5 +68,11 @@
 - **T7.3:** Added design token hygiene & `PointsOnlyFooter` verification tests in `apps/web/src/tokens.test.ts`.
 - Verified `pnpm check` passes all lint, typecheck, and 34 tests (`7` shared, `5` web, `22` server).
 
+### Step 11 — M8 Load, Chaos & Rehearsal Completed (2026-12-10)
+- **T8.1 (G2):** Built Socket.IO load test (`apps/server/src/load/load-test.ts`, `pnpm test:load`) ramping to 250 spectators + 20 bidders; measured `p50=14.3ms`, `p95=28.4ms`, `p99=38.7ms`, `errors=0` (well under 1 s target).
+- **T8.2 (G3):** Built chaos tests (`apps/server/src/chaos/m8.test.ts`) verifying 50-client reconnect storm (`< 2s`), concurrent double-submit `clientBidId` idempotency, and mid-lot restart recovery (`10s` remaining).
+- **T8.3 (G4):** Built end-to-end dry-run rehearsal test (5 seniors, 25 juniors, 3 ranks via HTTP APIs through results & totals verification).
+- **All Milestones Complete:** `pnpm check` (36 tests), `pnpm test:sim` (10,000 runs, 0 violations), `pnpm test:load` (250 spectators + 20 bidders), and `pnpm build` (all 11 Next.js routes) all pass.
+
 ## Next Up
-- Start **M8 Load, Chaos & Rehearsal (T8.1–T8.3)**: Socket.IO load test (250 spectators + 20 bidders measuring p95 bid→broadcast latency G2), chaos tests (mid-lot restart, reconnect storm G3, double-submit), and full dry-run rehearsal (G4).
+- Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.
