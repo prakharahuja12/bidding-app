@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ConnectionPill,
+  getTeamIdentity,
   LotStage,
   PointsOnlyFooter,
   TeamSeatCard,
@@ -16,6 +17,7 @@ export default function BidScreenPage() {
   const router = useRouter();
   const [session] = useState<StoredSession | null>(() => loadSession());
   const [tab, setTab] = useState<"bid" | "team">("bid");
+  const [showCustom, setShowCustom] = useState(false);
   const [customAmount, setCustomAmount] = useState("");
   const [localHint, setLocalHint] = useState<string | null>(null);
   const [confirmAmount, setConfirmAmount] = useState<number | null>(null);
@@ -38,7 +40,13 @@ export default function BidScreenPage() {
   } = useAuctionClient(session?.token ?? null);
 
   const myTeam = snapshot?.teams.find((t) => t.seniorId === session?.user.id);
-  const myTeamIndex = snapshot?.teams.findIndex((t) => t.seniorId === session?.user.id) ?? 0;
+  const myTeamIndex = Math.max(
+    0,
+    snapshot?.teams.findIndex((t) => t.seniorId === session?.user.id) ?? 0,
+  );
+  const paddleNum = String(myTeamIndex + 1).padStart(2, "0");
+  const { color: myColor } = getTeamIdentity(myTeamIndex, myTeam?.seniorName ?? "Team");
+
   const lot = snapshot?.liveLot ?? null;
   const selfBudget = snapshot?.selfBudget;
 
@@ -95,27 +103,63 @@ export default function BidScreenPage() {
   const displayError = lastError ?? localHint;
 
   return (
-    <main className="ta-page" style={{ maxWidth: "560px" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)" }}>
-        <div style={{ display: "flex", gap: "var(--space-2)" }}>
-          <button
-            type="button"
-            className={tab === "bid" ? "ta-btn-primary" : "ta-btn-secondary"}
-            style={{ minHeight: "44px", padding: "var(--space-2) var(--space-3)" }}
-            onClick={() => setTab("bid")}
-          >
-            Stage
-          </button>
-          <button
-            type="button"
-            className={tab === "team" ? "ta-btn-primary" : "ta-btn-secondary"}
-            style={{ minHeight: "44px", padding: "var(--space-2) var(--space-3)" }}
-            onClick={() => setTab("team")}
-          >
-            My Team ({myTeam?.roster.length ?? 0}/{myTeam?.capacity ?? 0})
-          </button>
+    <main className="ta-page" style={{ maxWidth: "460px", padding: "14px 16px", gap: "12px" }}>
+      <header style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontWeight: 600,
+          }}
+        >
+          <span style={{ fontSize: "11px", letterSpacing: "0.77px" }}>TEAM AUCTION</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "10px", letterSpacing: "0.7px", color: "var(--color-text-3)" }}>
+              BIDDER ACCESS
+            </span>
+            <ConnectionPill state={connectionState} />
+          </div>
         </div>
-        <ConnectionPill state={connectionState} />
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div
+              style={{
+                width: "37px",
+                height: "34px",
+                borderRadius: "7px",
+                background: myColor,
+                color: "var(--color-on-primary)",
+                fontFamily: "var(--font-display)",
+                fontWeight: 700,
+                fontSize: "20px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {paddleNum}
+            </div>
+            <div>
+              <div style={{ fontSize: "13px", fontWeight: 600, lineHeight: "16px" }}>
+                {myTeam?.seniorName ?? session?.user.name ?? "Your Team"}
+              </div>
+              <div style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.63px", color: "var(--color-text-3)" }}>
+                YOUR PADDLE
+              </div>
+            </div>
+          </div>
+
+          <div style={{ textAlign: "right" }}>
+            <div className="tabular-nums" style={{ fontSize: "15px", fontWeight: 600, lineHeight: "18px" }}>
+              {selfBudget ? `${selfBudget.budgetRemaining} pts` : "—"}
+            </div>
+            <div style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.63px", color: "var(--color-text-3)" }}>
+              AVAILABLE
+            </div>
+          </div>
+        </div>
       </header>
 
       {snapshot?.pauseReason && (
@@ -135,7 +179,16 @@ export default function BidScreenPage() {
       )}
 
       {tab === "team" && myTeam ? (
-        <TeamSeatCard team={myTeam} index={Math.max(0, myTeamIndex)} isMine />
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <button
+            type="button"
+            className="ta-btn-secondary"
+            onClick={() => setTab("bid")}
+          >
+            ‹ Back to Bid Stage
+          </button>
+          <TeamSeatCard team={myTeam} index={myTeamIndex} isMine />
+        </div>
       ) : (
         <>
           <LotStage
@@ -145,41 +198,6 @@ export default function BidScreenPage() {
             justExtended={justExtended}
             myTeamId={myTeam?.id}
           />
-
-          {selfBudget && (
-            <section
-              className="ta-card"
-              aria-label="Your budget"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "var(--space-2)",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: "12px", color: "var(--color-text-3)", textTransform: "uppercase" }}>
-                  Max you can bid
-                </div>
-                <div
-                  className="tabular-nums"
-                  data-testid="max-bid-value"
-                  style={{ fontFamily: "var(--font-display)", fontSize: "24px", fontWeight: 700 }}
-                >
-                  {selfBudget.maxBid} pts
-                </div>
-                {selfBudget.lockedToBase && (
-                  <div style={{ fontSize: "12px", color: "var(--color-warning)", fontWeight: 600 }}>
-                    Locked to base price
-                  </div>
-                )}
-              </div>
-              <div style={{ textAlign: "right", fontSize: "14px", color: "var(--color-text-2)" }}>
-                <div className="tabular-nums">Budget: {selfBudget.budgetRemaining}</div>
-                <div className="tabular-nums">Seats left: {selfBudget.slotsLeft}</div>
-              </div>
-            </section>
-          )}
 
           {displayError && (
             <div
@@ -205,7 +223,6 @@ export default function BidScreenPage() {
                 borderRadius: "var(--radius-chip)",
                 background: "var(--color-raised)",
                 border: "1px solid var(--color-border)",
-                color: "var(--color-text-1)",
                 fontSize: "14px",
               }}
             >
@@ -238,63 +255,206 @@ export default function BidScreenPage() {
             </div>
           )}
 
-          {lot && (
-            <section aria-label="Quick bid controls" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "var(--space-2)" }}>
-                {lot.quickBids.slice(0, 3).map((step) => {
-                  const targetAmount =
-                    lot.currentBid === null ? lot.baseEffective + (step === lot.quickBids[0] ? 0 : step) : lot.currentBid + step;
-                  const effectiveTarget = Math.max(minimumNext, targetAmount);
-                  const aboveMax = effectiveTarget > maxAllowed;
-                  const disabled = !canBidNow || pendingClientBidId !== null;
+          <section aria-label="Bid controls" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {selfBudget && (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div>
+                  <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.77px", color: "var(--color-text-2)" }}>
+                    MAX YOU CAN BID
+                  </span>
+                  {selfBudget.lockedToBase && (
+                    <span style={{ marginLeft: "8px", fontSize: "11px", color: "var(--color-warning)", fontWeight: 600 }}>
+                      Locked to base price
+                    </span>
+                  )}
+                </div>
+                <span
+                  className="tabular-nums"
+                  data-testid="max-bid-value"
+                  style={{ fontFamily: "var(--font-display)", fontSize: "17px", fontWeight: 700 }}
+                >
+                  {selfBudget.maxBid} pts
+                </span>
+              </div>
+            )}
 
-                  return (
-                    <button
-                      key={step}
-                      type="button"
-                      className="ta-btn-primary tabular-nums"
-                      aria-disabled={disabled || aboveMax}
-                      disabled={disabled}
+            {lot && (
+              <>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+                  {lot.quickBids.slice(0, 3).map((step) => {
+                    const targetAmount =
+                      lot.currentBid === null
+                        ? lot.baseEffective + (step === lot.quickBids[0] ? 0 : step)
+                        : lot.currentBid + step;
+                    const effectiveTarget = Math.max(minimumNext, targetAmount);
+                    const aboveMax = effectiveTarget > maxAllowed;
+                    const disabled = !canBidNow || pendingClientBidId !== null;
+
+                    return (
+                      <button
+                        key={step}
+                        type="button"
+                        className="ta-btn-primary tabular-nums"
+                        aria-disabled={disabled || aboveMax}
+                        disabled={disabled}
+                        style={{
+                          height: "56px",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "2px",
+                          padding: "4px",
+                          opacity: aboveMax ? 0.45 : undefined,
+                        }}
+                        onClick={() => submitBidAmount(effectiveTarget)}
+                      >
+                        <span style={{ fontSize: "15px", lineHeight: "18px", fontWeight: 600 }}>
+                          {pendingClientBidId ? "Sending..." : `Bid ${effectiveTarget}`}
+                        </span>
+                        <span style={{ fontSize: "11px", lineHeight: "13px", fontWeight: 600 }}>
+                          +{step}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowCustom((s) => !s)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      padding: 0,
+                      minHeight: "44px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "var(--color-text-1)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Other amount ›
+                  </button>
+                  <span style={{ fontSize: "12px", color: "var(--color-text-3)" }}>
+                    Points only. Never real money.
+                  </span>
+                </div>
+
+                {showCustom && (
+                  <form onSubmit={handleCustomSubmit} style={{ display: "flex", gap: "8px" }}>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={minimumNext}
+                      max={maxAllowed > 0 ? maxAllowed : undefined}
+                      placeholder={`Custom (${minimumNext}–${maxAllowed})`}
+                      value={customAmount}
+                      onChange={(e) => setCustomAmount(e.target.value)}
                       style={{
-                        minHeight: "56px",
-                        opacity: aboveMax ? 0.45 : undefined,
+                        flex: 1,
+                        minHeight: "48px",
+                        padding: "0 12px",
+                        borderRadius: "var(--radius-chip)",
+                        border: "1px solid var(--color-border)",
+                        background: "var(--color-raised)",
+                        color: "var(--color-text-1)",
+                        fontSize: "16px",
                       }}
-                      onClick={() => submitBidAmount(effectiveTarget)}
+                    />
+                    <button
+                      type="submit"
+                      className="ta-btn-secondary"
+                      disabled={!canBidNow || pendingClientBidId !== null}
                     >
-                      {pendingClientBidId ? "Sending..." : `+${step} → ${effectiveTarget}`}
+                      Bid
                     </button>
+                  </form>
+                )}
+              </>
+            )}
+          </section>
+
+          {myTeam && (
+            <section style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => setTab("team")}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    minHeight: "44px",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    letterSpacing: "0.77px",
+                    color: "var(--color-text-1)",
+                    cursor: "pointer",
+                  }}
+                >
+                  MY TEAM SHEET ›
+                </button>
+                <span className="tabular-nums" style={{ fontSize: "12px", color: "var(--color-text-2)" }}>
+                  {myTeam.roster.length} / {myTeam.capacity} filled
+                </span>
+              </div>
+
+              <div style={{ display: "flex", gap: "6px" }}>
+                {Array.from({ length: myTeam.capacity }).map((_, idx) => {
+                  const filled = myTeam.roster[idx];
+                  if (filled) {
+                    const initials = filled.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase() ?? "")
+                      .join("");
+                    return (
+                      <div
+                        key={filled.juniorId}
+                        style={{
+                          flex: 1,
+                          height: "39px",
+                          borderRadius: "5px",
+                          background: "var(--color-mint-surface)",
+                          border: "1px solid var(--color-mint-border)",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--color-team-5)" }}>
+                          {initials}
+                        </span>
+                        <span className="tabular-nums" style={{ fontSize: "10px", color: "var(--color-text-2)" }}>
+                          {filled.price} pts
+                        </span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      key={`empty-${idx}`}
+                      style={{
+                        flex: 1,
+                        height: "39px",
+                        borderRadius: "5px",
+                        border: "1px dashed var(--color-border)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "11px",
+                        fontWeight: 600,
+                        color: "var(--color-text-3)",
+                      }}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </div>
                   );
                 })}
               </div>
-
-              <form onSubmit={handleCustomSubmit} style={{ display: "flex", gap: "var(--space-2)" }}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={minimumNext}
-                  max={maxAllowed > 0 ? maxAllowed : undefined}
-                  placeholder={`Custom (${minimumNext}–${maxAllowed})`}
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  style={{
-                    flex: 1,
-                    minHeight: "48px",
-                    padding: "var(--space-2) var(--space-3)",
-                    borderRadius: "var(--radius-chip)",
-                    border: "1px solid var(--color-border)",
-                    background: "var(--color-raised)",
-                    color: "var(--color-text-1)",
-                    fontSize: "16px",
-                  }}
-                />
-                <button
-                  type="submit"
-                  className="ta-btn-secondary"
-                  disabled={!canBidNow || pendingClientBidId !== null}
-                >
-                  Bid
-                </button>
-              </form>
             </section>
           )}
         </>

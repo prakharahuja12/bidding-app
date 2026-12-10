@@ -28,31 +28,38 @@ export default function LiveViewPage() {
   );
 
   return (
-    <main className="ta-page">
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "24px" }}>
-            {snapshot?.eventName ?? "Live Auction"}
-          </h1>
+    <main className="ta-page" style={{ gap: "12px" }}>
+      <header style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: 600 }}>
+          <span style={{ fontSize: "11px", letterSpacing: "0.77px" }}>TEAM AUCTION</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "10px", letterSpacing: "0.7px", color: "var(--color-text-3)" }}>
+              SPECTATOR ACCESS
+            </span>
+            <ConnectionPill state={connectionState} />
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "24px", fontWeight: 700 }}>
+            {snapshot?.eventName ?? "Hackathon Draft"}
+          </h1>
           <button
             type="button"
             className="ta-btn-secondary"
             aria-pressed={!muted}
             onClick={() => setMuted((m) => !m)}
           >
-            {muted ? "Sound: Off" : "Sound: On"}
+            {muted ? "Sound off" : "Sound on"}
           </button>
-          <ConnectionPill state={connectionState} />
         </div>
       </header>
 
-      <nav style={{ display: "flex", gap: "var(--space-2)" }} aria-label="Spectator views">
+      <nav style={{ display: "flex", gap: "8px" }} aria-label="Spectator views">
         <button
           type="button"
           className={tab === "stage" ? "ta-btn-primary" : "ta-btn-secondary"}
-          style={{ minHeight: "44px", padding: "var(--space-2) var(--space-3)" }}
+          style={{ minHeight: "44px", padding: "0 14px" }}
           onClick={() => setTab("stage")}
         >
           Live Stage
@@ -60,16 +67,16 @@ export default function LiveViewPage() {
         <button
           type="button"
           className={tab === "teams" ? "ta-btn-primary" : "ta-btn-secondary"}
-          style={{ minHeight: "44px", padding: "var(--space-2) var(--space-3)" }}
+          style={{ minHeight: "44px", padding: "0 14px" }}
           onClick={() => setTab("teams")}
         >
-          Teams ({snapshot?.teams.length ?? 0})
+          Teams Board ({snapshot?.teams.length ?? 0})
         </button>
         {snapshot?.queue && (
           <button
             type="button"
             className={tab === "queue" ? "ta-btn-primary" : "ta-btn-secondary"}
-            style={{ minHeight: "44px", padding: "var(--space-2) var(--space-3)" }}
+            style={{ minHeight: "44px", padding: "0 14px" }}
             onClick={() => setTab("queue")}
           >
             Upcoming ({snapshot.queue.length})
@@ -118,25 +125,40 @@ export default function LiveViewPage() {
             />
 
             <section className="ta-card" aria-label="Recent sales">
-              <h2 style={{ margin: "0 0 var(--space-2)", fontSize: "18px" }}>Recent Sales</h2>
+              <div style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.77px", color: "var(--color-text-2)", marginBottom: "8px" }}>
+                RECENT SALES
+              </div>
               {snapshot && snapshot.recentSales.length > 0 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   {snapshot.recentSales.map((s) => (
                     <div
                       key={s.lotId}
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
+                        alignItems: "center",
                         padding: "var(--space-2) var(--space-3)",
                         borderRadius: "var(--radius-chip)",
                         background: "var(--color-raised)",
                       }}
                     >
-                      <span>
-                        {s.juniorName} → <strong>{s.seniorName}</strong>
-                      </span>
-                      <span className="tabular-nums" style={{ fontWeight: 600 }}>
-                        {s.price}
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span
+                          style={{
+                            padding: "3px 7px",
+                            borderRadius: "4px",
+                            background: "var(--color-mint-surface)",
+                            color: "var(--color-team-5)",
+                            fontSize: "11px",
+                            fontWeight: 600,
+                          }}
+                        >
+                          SOLD
+                        </span>
+                        <span style={{ fontWeight: 600, fontSize: "14px" }}>{s.juniorName}</span>
+                      </div>
+                      <span className="tabular-nums" style={{ fontSize: "12px", color: "var(--color-text-2)" }}>
+                        {s.seniorName} · {s.price} pts
                       </span>
                     </div>
                   ))}

@@ -78,5 +78,12 @@
 - Updated `apps/server/drizzle.config.ts` and `apps/server/src/index.ts` to load root `.env` automatically via `process.loadEnvFile`.
 - Added `apps/server/src/db/seed-admin.ts` (`pnpm seed:admin`) to create an initial live event, default ranks (`Tier 1`/`Tier 2`/`Tier 3`), and print an admin login code.
 
+### Step 14 — Figma Design Sync (2026-12-10)
+- Connected to Figma file `xRfbBjkbHVZ57GjLs3zJLi` via Figma MCP (`get_metadata`, `get_design_context`) and synced the frontend UI:
+  - Added Figma surface/sidebar/mint tokens to `apps/web/src/styles/tokens.css`.
+  - Created `apps/web/src/components/AdminShell.tsx` (220px dark `#151922` operator sidebar + light `#F7F8FB` workspace).
+  - Updated Login (`app/page.tsx`), Waiting Room (`app/waiting/page.tsx`), Bid Screen & My Team Sheet (`app/bid/page.tsx`), Live View & Teams Board (`app/live/page.tsx`), Big Screen (`app/big-screen/page.tsx`), Admin Console (`app/admin/console/page.tsx`), Admin Setup Hub (`app/admin/setup/page.tsx`), Audit Log (`app/audit/page.tsx`), and Results (`app/results/page.tsx`).
+- Verified `pnpm check` passes all lint, typecheck, and 36 tests (including `tokens.test.ts` confirming zero hard-coded hex colors outside `tokens.css`).
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

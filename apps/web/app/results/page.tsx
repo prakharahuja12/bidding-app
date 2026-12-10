@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PointsOnlyFooter } from "../../src/components/AuctionPrimitives";
+import { AdminShell } from "../../src/components/AdminShell";
 import { loadSession, type StoredSession } from "../../src/net/session";
 
 interface ResultsPayload {
@@ -57,58 +57,80 @@ export default function ResultsPage() {
     setShareToken(null);
   }
 
+  async function downloadFile(endpoint: string, filename: string) {
+    const res = await fetch(`${serverUrl}${endpoint}`, {
+      headers: { authorization: `Bearer ${session?.token ?? ""}` },
+    });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div data-theme="light" style={{ minHeight: "100dvh", background: "var(--color-bg)", color: "var(--color-text-1)" }}>
-      <main className="ta-page">
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "28px" }}>
-            {results?.eventName ?? "Final Results"}
-          </h1>
-          <div style={{ display: "flex", gap: "var(--space-2)" }}>
-            <button type="button" className="ta-btn-primary" onClick={createShareLink}>
-              Create Share Link
-            </button>
-            <button type="button" className="ta-btn-secondary" onClick={revokeShareLinks}>
-              Revoke Share Links
-            </button>
-            <Link href="/admin/console" className="ta-btn-secondary" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-              Console
-            </Link>
-          </div>
-        </header>
+    <AdminShell
+      active="results"
+      eyebrow="EVENT OPERATIONS  /  WRAP-UP"
+      badge="FINAL RESULTS"
+      title={results?.eventName ?? "Final Results"}
+      subtitle="Verified team rosters, points spent, and revocable public share links."
+      actions={
+        <>
+          <button
+            type="button"
+            className="ta-btn-secondary"
+            onClick={() => downloadFile("/api/admin/results/export.csv", "auction-results.csv")}
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            className="ta-btn-secondary"
+            onClick={() => downloadFile("/api/admin/results/export.pdf", "auction-results.pdf")}
+          >
+            Export PDF
+          </button>
+          <button type="button" className="ta-btn-primary" onClick={createShareLink}>
+            Create Share Link
+          </button>
+          <button type="button" className="ta-btn-secondary" onClick={revokeShareLinks}>
+            Revoke Share Links
+          </button>
+        </>
+      }
+    >
+      {shareToken && (
+        <div className="ta-card">
+          Public results link:{" "}
+          <Link href={`/share/${shareToken}`}>{`/share/${shareToken}`}</Link>
+        </div>
+      )}
 
-        {shareToken && (
-          <div className="ta-card">
-            Public results link:{" "}
-            <Link href={`/share/${shareToken}`}>{`/share/${shareToken}`}</Link>
-          </div>
-        )}
-
-        {results && (
-          <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "var(--space-3)" }}>
-            {results.teams.map((t) => (
-              <div key={t.teamId} className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
-                  <span>{t.seniorName}</span>
-                  <span className="tabular-nums">
-                    Spent {t.spent} · Left {t.budgetRemaining}
-                  </span>
-                </div>
-                {t.roster.map((m) => (
-                  <div key={m.juniorId} style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
-                    <span>
-                      {m.name} ({m.rankLabel})
-                    </span>
-                    <span className="tabular-nums">{m.price}</span>
-                  </div>
-                ))}
+      {results && (
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "12px" }}>
+          {results.teams.map((t) => (
+            <div key={t.teamId} className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
+                <span>{t.seniorName}</span>
+                <span className="tabular-nums">
+                  Spent {t.spent} · Left {t.budgetRemaining}
+                </span>
               </div>
-            ))}
-          </section>
-        )}
-
-        <PointsOnlyFooter />
-      </main>
-    </div>
+              {t.roster.map((m) => (
+                <div key={m.juniorId} style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
+                  <span>
+                    {m.name} ({m.rankLabel})
+                  </span>
+                  <span className="tabular-nums">{m.price}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+      )}
+    </AdminShell>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { PointsOnlyFooter } from "../../../src/components/AuctionPrimitives";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { AdminShell, type AdminNavKey } from "../../../src/components/AdminShell";
 import { loadSession, type StoredSession } from "../../../src/net/session";
 
 interface CsvError {
@@ -13,8 +13,15 @@ interface CsvError {
   howToFix: string;
 }
 
-export default function AdminSetupPage() {
+function SetupHubInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = (searchParams.get("tab") ?? "participants") as AdminNavKey;
+  const activeTab: AdminNavKey =
+    ["participants", "ranks", "teams", "budget", "settings", "codes"].includes(tabParam)
+      ? tabParam
+      : "participants";
+
   const [session] = useState<StoredSession | null>(() => loadSession());
   const [juniorsCsv, setJuniorsCsv] = useState("");
   const [seniorsCsv, setSeniorsCsv] = useState("");
@@ -60,7 +67,6 @@ export default function AdminSetupPage() {
       errorCount: number;
       errors?: CsvError[];
       committed: boolean;
-      message?: string;
     }>(`/api/admin/import/${kind}`, { csv, commit });
 
     if (data.errors && data.errors.length > 0) {
@@ -91,131 +97,147 @@ export default function AdminSetupPage() {
   }
 
   return (
-    <div data-theme="light" style={{ minHeight: "100dvh", background: "var(--color-bg)", color: "var(--color-text-1)" }}>
-      <main className="ta-page">
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "28px" }}>
-            Admin Setup Hub
-          </h1>
-          <nav style={{ display: "flex", gap: "var(--space-2)" }}>
-            <Link href="/admin/console" className="ta-btn-primary" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-              Live Console
-            </Link>
-          </nav>
-        </header>
+    <AdminShell
+      active={activeTab}
+      eyebrow="SETUP HUB  /  PRE-EVENT CONFIGURATION"
+      badge="SETUP"
+      title="Admin Setup Hub"
+      subtitle="Import participants, verify team feasibility and budget balance, and issue login codes."
+      actions={
+        <Link
+          href="/admin/console"
+          className="ta-btn-primary"
+          style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+        >
+          Open Live Console
+        </Link>
+      }
+    >
+      {statusMsg && (
+        <div className="ta-card" role="status">
+          {statusMsg}
+        </div>
+      )}
 
-        {statusMsg && (
-          <div className="ta-card" role="status">
-            {statusMsg}
+      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
+        <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+            Import Juniors CSV
+          </h2>
+          <textarea
+            rows={5}
+            placeholder="name,rank,skills,branch,bio"
+            value={juniorsCsv}
+            onChange={(e) => setJuniorsCsv(e.target.value)}
+            style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+          />
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button type="button" className="ta-btn-secondary" onClick={() => handleImport("juniors", false)}>
+              Validate
+            </button>
+            <button type="button" className="ta-btn-primary" onClick={() => handleImport("juniors", true)}>
+              Commit Juniors
+            </button>
           </div>
-        )}
+        </div>
 
-        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "var(--space-4)" }}>
-          <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <h2 style={{ margin: 0, fontSize: "20px" }}>Import Juniors CSV</h2>
-            <textarea
-              rows={5}
-              placeholder="name,rank,skills,branch,bio"
-              value={juniorsCsv}
-              onChange={(e) => setJuniorsCsv(e.target.value)}
-              style={{ width: "100%", padding: "var(--space-2)", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
-            />
-            <div style={{ display: "flex", gap: "var(--space-2)" }}>
-              <button type="button" className="ta-btn-secondary" onClick={() => handleImport("juniors", false)}>
-                Validate
-              </button>
-              <button type="button" className="ta-btn-primary" onClick={() => handleImport("juniors", true)}>
-                Commit Juniors
-              </button>
-            </div>
+        <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+            Import Seniors CSV
+          </h2>
+          <textarea
+            rows={5}
+            placeholder="name,budget"
+            value={seniorsCsv}
+            onChange={(e) => setSeniorsCsv(e.target.value)}
+            style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
+          />
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button type="button" className="ta-btn-secondary" onClick={() => handleImport("seniors", false)}>
+              Validate
+            </button>
+            <button type="button" className="ta-btn-primary" onClick={() => handleImport("seniors", true)}>
+              Commit Seniors
+            </button>
           </div>
+        </div>
+      </section>
 
-          <div className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <h2 style={{ margin: 0, fontSize: "20px" }}>Import Seniors CSV</h2>
-            <textarea
-              rows={5}
-              placeholder="name,budget"
-              value={seniorsCsv}
-              onChange={(e) => setSeniorsCsv(e.target.value)}
-              style={{ width: "100%", padding: "var(--space-2)", borderRadius: "var(--radius-chip)", border: "1px solid var(--color-border)" }}
-            />
-            <div style={{ display: "flex", gap: "var(--space-2)" }}>
-              <button type="button" className="ta-btn-secondary" onClick={() => handleImport("seniors", false)}>
-                Validate
-              </button>
-              <button type="button" className="ta-btn-primary" onClick={() => handleImport("seniors", true)}>
-                Commit Seniors
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {csvErrors.length > 0 && (
-          <section className="ta-card">
-            <h2 style={{ margin: "0 0 var(--space-2)", fontSize: "18px", color: "var(--color-error)" }}>
-              CSV Validation Errors
-            </h2>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-              <thead>
-                <tr>
-                  <th>Row</th>
-                  <th>Column</th>
-                  <th>Problem</th>
-                  <th>How to fix</th>
+      {csvErrors.length > 0 && (
+        <section className="ta-card">
+          <h2 style={{ margin: "0 0 8px", fontSize: "18px", color: "var(--color-error)" }}>
+            CSV Validation Errors
+          </h2>
+          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Column</th>
+                <th>Problem</th>
+                <th>How to fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              {csvErrors.map((err, i) => (
+                <tr key={i}>
+                  <td>{err.row}</td>
+                  <td>{err.column}</td>
+                  <td>{err.problem}</td>
+                  <td>{err.howToFix}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {csvErrors.map((err, i) => (
-                  <tr key={i}>
-                    <td>{err.row}</td>
-                    <td>{err.column}</td>
-                    <td>{err.problem}</td>
-                    <td>{err.howToFix}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
-
-        <section className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0, fontSize: "20px" }}>Feasibility & Budget Check</h2>
-            <button type="button" className="ta-btn-secondary" onClick={loadChecks}>
-              Refresh Checks
-            </button>
-          </div>
-          {feasibility && <p style={{ margin: 0 }}>{feasibility.message}</p>}
-          {budgetCheck && (
-            <p style={{ margin: 0 }}>
-              Total budgets: <strong>{budgetCheck.totalBudgets}</strong> · Base value:{" "}
-              <strong>{budgetCheck.totalBaseValue}</strong> · Ratio: <strong>{budgetCheck.ratio}x</strong> (
-              <strong>{budgetCheck.band}</strong>)
-            </p>
-          )}
-        </section>
-
-        <section className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0, fontSize: "20px" }}>Login Codes</h2>
-            <button type="button" className="ta-btn-primary" onClick={handleGenerateCodes}>
-              Generate Missing Codes
-            </button>
-          </div>
-          {generatedCodes.length > 0 && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "var(--space-2)" }}>
-              {generatedCodes.map((g, i) => (
-                <div key={i} className="ta-card" style={{ padding: "var(--space-2)" }}>
-                  <div style={{ fontWeight: 600 }}>{g.name} ({g.role})</div>
-                  <div className="tabular-nums" style={{ fontFamily: "monospace", fontSize: "16px" }}>{g.code}</div>
-                </div>
               ))}
-            </div>
-          )}
+            </tbody>
+          </table>
         </section>
+      )}
 
-        <PointsOnlyFooter />
-      </main>
-    </div>
+      <section className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+            Feasibility & Budget Check
+          </h2>
+          <button type="button" className="ta-btn-secondary" onClick={loadChecks}>
+            Refresh Checks
+          </button>
+        </div>
+        {feasibility && <p style={{ margin: 0 }}>{feasibility.message}</p>}
+        {budgetCheck && (
+          <p style={{ margin: 0 }}>
+            Total budgets: <strong>{budgetCheck.totalBudgets}</strong> · Base value:{" "}
+            <strong>{budgetCheck.totalBaseValue}</strong> · Ratio: <strong>{budgetCheck.ratio}x</strong> (
+            <strong>{budgetCheck.band}</strong>)
+          </p>
+        )}
+      </section>
+
+      <section className="ta-card" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "19px" }}>
+            Login Codes
+          </h2>
+          <button type="button" className="ta-btn-primary" onClick={handleGenerateCodes}>
+            Generate Missing Codes
+          </button>
+        </div>
+        {generatedCodes.length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "8px" }}>
+            {generatedCodes.map((g, i) => (
+              <div key={i} className="ta-card" style={{ padding: "8px" }}>
+                <div style={{ fontWeight: 600 }}>{g.name} ({g.role})</div>
+                <div className="tabular-nums" style={{ fontFamily: "monospace", fontSize: "16px" }}>{g.code}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </AdminShell>
+  );
+}
+
+export default function AdminSetupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SetupHubInner />
+    </Suspense>
   );
 }

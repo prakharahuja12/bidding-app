@@ -35,6 +35,16 @@
   --color-team-11: #D9C2A0;
   --color-team-12: #9AA7BD;
 
+  /* Figma surface accents */
+  --color-mint-tint: #183229;
+  --color-mint-surface: #203A34;
+  --color-mint-border: #3C7865;
+  --color-sidebar-bg: #151922;
+  --color-sidebar-active: #252C3B;
+  --color-sidebar-divider: #384055;
+  --color-sidebar-text: #B4BBCB;
+  --color-sidebar-white: #FFFFFF;
+
   /* Spacing (4-pt base) */
   --space-1: 4px;
   --space-2: 8px;
