@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M2 Auth and setup (Next task: T2.1)
+**Current Milestone:** M3 Auction core (server) (Next task: T3.1)
 
 ## Completed Steps
 
@@ -31,5 +31,12 @@
 - **T1.4:** Built mock server (`apps/server/src/mock/server.ts`, `fixtures.ts`, `server.test.ts`) serving per-role `StateSnapshot` payloads over HTTP and Socket.IO.
 - Verified `pnpm check` passes all lint, typecheck, and 13 unit/integration tests across all packages.
 
+### Step 5 — M2 Auth & Setup Completed (2026-12-10)
+- **T2.1:** Implemented 10-char unambiguous login code generation, HMAC-SHA256 code hashing, signed session tokens/cookies, login rate limiting, code revocation & reissuance (invalidating active sessions and disconnecting live sockets), and printable CSV export (`apps/server/src/http/auth.ts`, `auth-crypto.ts`, `rate-limit.ts`, `exports/csv.ts`).
+- **T2.2:** Added HTTP `requireRole` guard (`auth-guard.ts`) and per-event Socket.IO `authorizeSocketEvent` guard (`socket/guard.ts`), logging forbidden attempts to `audit_log`.
+- **T2.3:** Implemented CSV import (`apps/server/src/http/import.ts`) using `csv-parse` with pre-save validation reports (duplicates, missing/unknown ranks, invalid budgets) and transactional commit.
+- **T2.4–T2.6:** Implemented ranks/settings CRUD (`settings.ts`, hiding internal `P1`/`P2` codes on `/api/ranks`), team config & feasibility (`teams.ts`), and budget calculator (`budget.ts`).
+- Verified `pnpm check` passes all lint, typecheck, and 18 tests across all packages (`apps/server/src/http/m2.test.ts` covers T2.1–T2.6).
+
 ## Next Up
-- Start **M2 Auth & Setup (T2.1–T2.6)**: pre-generated login code auth + revocation, role guard matrix, CSV import with validation report, ranks/settings CRUD, team config + feasibility, and budget calculator endpoints.
+- Start **M3 Auction Core (T3.1–T3.7)**: state machine + restart rehydration, queue builder, serial bid pipeline with row locks & `clientBidId` idempotency, timer + anti-sniping + pause/resume, atomic sale finalization, per-role projections/rooms, rate limiting, and `pnpm test:sim` (10,000 randomized concurrent-bid simulations).
