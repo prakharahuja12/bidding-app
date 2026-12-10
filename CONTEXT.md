@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/prakharahuja12/bidding-app
 **Branch:** `main`
-**Current Milestone:** M6 Audit and results (Next task: T6.1)
+**Current Milestone:** M7 Practice and hardening (Next task: T7.1)
 
 ## Completed Steps
 
@@ -57,5 +57,10 @@
 - **T5.1 & T5.6:** Built light-theme Admin Setup Hub (`apps/web/app/admin/setup/page.tsx`) and Admin Console + Real-Time Monitor (`apps/web/app/admin/console/page.tsx`).
 - Verified `pnpm check` passes all lint, typecheck, and 28 tests (`7` shared, `3` web, `18` server including `m5.test.ts`).
 
+### Step 9 — M6 Audit & Results Completed (2026-12-10)
+- **T6.1:** Implemented audit log API & injection-safe CSV export (`apps/server/src/http/audit.ts`) and Audit Log viewer (`apps/web/app/audit/page.tsx`).
+- **T6.2:** Implemented results calculation, CSV export, and `pdfkit` PDF export matching DB totals (`apps/server/src/exports/results.ts`, `http/results.ts`), revocable share tokens (`/api/public/results/:token` with `X-Robots-Tag: noindex, nofollow` and strict PII allow-list), Big Screen (`apps/web/app/big-screen/page.tsx`), Results page (`apps/web/app/results/page.tsx`), and Public Results page (`apps/web/app/share/[token]/page.tsx`).
+- Verified `pnpm check` (30 tests across all packages including `m6.test.ts`) and `pnpm build` (all 11 Next.js routes).
+
 ## Next Up
-- Start **M6 Audit & Results (T6.1–T6.2)**: audit log viewer & injection-safe CSV export, results & Big Screen (`1920x1080`), PDF & CSV exports matching DB totals (G5), and revocable Public Results share page.
+- Start **M7 Practice & Hardening (T7.1–T7.3)**: practice mode isolation & typed-confirmation event reset, full role × event security matrix & leak tests, and accessibility pass.

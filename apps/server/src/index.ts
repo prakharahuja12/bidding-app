@@ -5,10 +5,12 @@ import { Server as SocketIOServer } from "socket.io";
 import { AuctionTimerManager } from "./auction/timer.js";
 import { createDb, queryServerTime } from "./db/client.js";
 import { registerAdminLiveRoutes } from "./http/admin-live.js";
+import { registerAuditRoutes } from "./http/audit.js";
 import { registerAuthRoutes } from "./http/auth.js";
 import { registerBudgetRoutes } from "./http/budget.js";
 import { registerImportRoutes } from "./http/import.js";
 import { SlidingWindowRateLimiter } from "./http/rate-limit.js";
+import { registerResultsRoutes } from "./http/results.js";
 import { registerSettingsRoutes } from "./http/settings.js";
 import { registerTeamRoutes } from "./http/teams.js";
 import { registerAuctionSocketHandlers } from "./socket/auction-handlers.js";
@@ -75,6 +77,8 @@ export async function buildServer(options?: {
   registerTeamRoutes(app, db);
   registerBudgetRoutes(app, db);
   registerAdminLiveRoutes(app, db, io, timerManager);
+  registerAuditRoutes(app, db);
+  registerResultsRoutes(app, db);
 
   io.on("connection", async (rawSocket) => {
     const socket = rawSocket as SocketWithSession;
