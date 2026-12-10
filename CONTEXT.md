@@ -90,5 +90,8 @@
 - Added production `start` script to `apps/server/package.json` (`node dist/index.js`), updated `apps/web/package.json` `start` (`next start` so `PORT` is respected), added multi-origin `WEB_ORIGIN` CORS support (`apps/server/src/index.ts`), and `SameSite=None; Secure` cookies in production (`apps/server/src/http/auth.ts`).
 - Documented Render deploy & `pnpm seed:admin` steps in `README.md`.
 
+### Step 16 — `ADMIN_BOOTSTRAP_CODE` Startup Seeding (2026-12-10)
+- Added `ensureBootstrapAdmin` (`apps/server/src/db/bootstrap.ts`) called on server startup so free-tier Render deployments without Shell access can seed the initial event, default tiers, and admin code via the `ADMIN_BOOTSTRAP_CODE` environment variable.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.
