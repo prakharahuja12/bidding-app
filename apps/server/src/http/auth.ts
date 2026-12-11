@@ -1,8 +1,10 @@
+import { timingSafeEqual } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Server as SocketIOServer } from "socket.io";
 import { z } from "zod";
 import { writeAuditLog } from "../audit/log.js";
+import { ensureBootstrapAdmin } from "../db/bootstrap.js";
 import type { AppDb } from "../db/client.js";
 import { users } from "../db/schema.js";
 import { toCsv } from "../exports/csv.js";
@@ -55,7 +57,7 @@ export function registerAuthRoutes(
       conditions.push(eq(users.eventId, parsed.data.eventId));
     }
 
-    const [user] = await db
+    let [user] = await db
       .select({
         id: users.id,
         eventId: users.eventId,
@@ -66,6 +68,31 @@ export function registerAuthRoutes(
       .from(users)
       .where(and(...conditions))
       .limit(1);
+
+    if (!user) {
+      const bootstrapCode = process.env["ADMIN_BOOTSTRAP_CODE"]?.trim();
+      if (bootstrapCode && bootstrapCode.length >= 4) {
+        const expectedBuf = Buffer.from(bootstrapCode.toUpperCase(), "utf8");
+        const providedBuf = Buffer.from(parsed.data.code.trim().toUpperCase(), "utf8");
+        if (
+          expectedBuf.length === providedBuf.length &&
+          timingSafeEqual(expectedBuf, providedBuf)
+        ) {
+          await ensureBootstrapAdmin(db);
+          [user] = await db
+            .select({
+              id: users.id,
+              eventId: users.eventId,
+              role: users.role,
+              name: users.name,
+              codeHash: users.codeHash,
+            })
+            .from(users)
+            .where(and(...conditions))
+            .limit(1);
+        }
+      }
+    }
 
     if (!user || !user.codeHash) {
       return reply.code(401).send({

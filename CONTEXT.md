@@ -119,5 +119,11 @@
 - Updated `ensureBootstrapAdmin` in `apps/server/src/db/bootstrap.ts` so that when `ADMIN_BOOTSTRAP_CODE` is configured and an admin user already exists, it updates `codeHash` and clears `codeRevokedAt` on startup (preventing `"Invalid or revoked login code."` if `SESSION_SECRET` or `ADMIN_BOOTSTRAP_CODE` changed after initial database seeding).
 - Verified `pnpm --filter @team-auction/server typecheck; pnpm lint` passes.
 
+### Step 23 — Permanent Login Code Normalization & Self-Healing Bootstrap (2026-12-11)
+- Fixed `apps/web/app/page.tsx` to preserve non-alphanumeric characters (such as `-` and `_`) via `code.trim().toUpperCase()` instead of stripping them before login.
+- Scoped `ensureBootstrapAdmin` in `apps/server/src/db/bootstrap.ts` to the live `eventId` so practice-event admins can never shadow the live admin.
+- Added constant-time `ADMIN_BOOTSTRAP_CODE` fallback self-healing in `apps/server/src/http/auth.ts` (`POST /api/auth/login`) so logging in with `ADMIN_BOOTSTRAP_CODE` automatically re-syncs the live `Event Admin` row if needed.
+- Verified `pnpm check` passes lint, typecheck, and all 37 tests.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

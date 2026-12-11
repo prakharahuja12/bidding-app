@@ -14,7 +14,7 @@ export default function LoginPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const trimmed = code.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    const trimmed = code.trim().toUpperCase();
     if (trimmed.length < 4) {
       setError("Please enter your 10-character login code.");
       return;

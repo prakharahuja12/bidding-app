@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { hashLoginCode } from "../http/auth-crypto.js";
 import type { AppDb } from "./client.js";
 import { events, ranks, users } from "./schema.js";
@@ -59,14 +59,13 @@ export async function ensureBootstrapAdmin(db: AppDb): Promise<void> {
     ]);
   }
 
-  const existingAdmin = await db
+  const existingAdmins = await db
     .select({ id: users.id })
     .from(users)
-    .where(eq(users.role, "admin"))
-    .limit(1);
+    .where(and(eq(users.eventId, eventId), eq(users.role, "admin")));
 
   const codeHash = hashLoginCode(bootstrapCode);
-  if (existingAdmin.length === 0) {
+  if (existingAdmins.length === 0) {
     await db.insert(users).values({
       eventId,
       role: "admin",
@@ -77,6 +76,6 @@ export async function ensureBootstrapAdmin(db: AppDb): Promise<void> {
     await db
       .update(users)
       .set({ codeHash, codeRevokedAt: null })
-      .where(eq(users.id, existingAdmin[0]!.id));
+      .where(and(eq(users.eventId, eventId), eq(users.role, "admin")));
   }
 }
