@@ -65,12 +65,18 @@ export async function ensureBootstrapAdmin(db: AppDb): Promise<void> {
     .where(eq(users.role, "admin"))
     .limit(1);
 
+  const codeHash = hashLoginCode(bootstrapCode);
   if (existingAdmin.length === 0) {
     await db.insert(users).values({
       eventId,
       role: "admin",
       name: "Event Admin",
-      codeHash: hashLoginCode(bootstrapCode),
+      codeHash,
     });
+  } else {
+    await db
+      .update(users)
+      .set({ codeHash, codeRevokedAt: null })
+      .where(eq(users.id, existingAdmin[0]!.id));
   }
 }

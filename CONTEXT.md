@@ -115,5 +115,9 @@
 - Added `credentials: "include"` and automatic `401` session-clear + redirect to `/` in `apps/web/app/admin/setup/page.tsx`.
 - Verified `pnpm check` passes all 37 tests.
 
+### Step 22 — Sync Bootstrap Admin Login Code on Startup (2026-12-11)
+- Updated `ensureBootstrapAdmin` in `apps/server/src/db/bootstrap.ts` so that when `ADMIN_BOOTSTRAP_CODE` is configured and an admin user already exists, it updates `codeHash` and clears `codeRevokedAt` on startup (preventing `"Invalid or revoked login code."` if `SESSION_SECRET` or `ADMIN_BOOTSTRAP_CODE` changed after initial database seeding).
+- Verified `pnpm --filter @team-auction/server typecheck; pnpm lint` passes.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.
