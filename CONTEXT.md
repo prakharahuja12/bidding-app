@@ -110,5 +110,10 @@
 - Updated `@fastify/cors` in `apps/server/src/index.ts` to explicitly allow `PUT`, `PATCH`, `DELETE`, and `OPTIONS` methods (fixing `"Unable to reach the auction server."` on Teams, Ranks, and Settings updates).
 - Logged finding in `LESSONS.md`.
 
+### Step 21 — Cross-Tab Session Persistence & 401 Recovery (2026-12-11)
+- Updated `apps/web/src/net/session.ts` to store session in `localStorage` (with `sessionStorage` fallback) so opening Setup Hub or other routes in new tabs preserves login.
+- Added `credentials: "include"` and automatic `401` session-clear + redirect to `/` in `apps/web/app/admin/setup/page.tsx`.
+- Verified `pnpm check` passes all 37 tests.
+
 ## Next Up
 - Deploy to target hosting environment with managed PostgreSQL (`DATABASE_URL`) and run `pnpm db:migrate` when ready for production.

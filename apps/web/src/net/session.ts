@@ -14,12 +14,15 @@ const STORAGE_KEY = "ta_session_v1";
 
 export function saveSession(session: StoredSession): void {
   if (typeof window === "undefined") return;
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  const serialized = JSON.stringify(session);
+  window.localStorage.setItem(STORAGE_KEY, serialized);
+  window.sessionStorage.setItem(STORAGE_KEY, serialized);
 }
 
 export function loadSession(): StoredSession | null {
   if (typeof window === "undefined") return null;
-  const raw = window.sessionStorage.getItem(STORAGE_KEY);
+  const raw =
+    window.localStorage.getItem(STORAGE_KEY) ?? window.sessionStorage.getItem(STORAGE_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as StoredSession;
@@ -30,6 +33,7 @@ export function loadSession(): StoredSession | null {
 
 export function clearSession(): void {
   if (typeof window === "undefined") return;
+  window.localStorage.removeItem(STORAGE_KEY);
   window.sessionStorage.removeItem(STORAGE_KEY);
 }
 

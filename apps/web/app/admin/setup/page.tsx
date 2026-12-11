@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AdminShell, type AdminNavKey } from "../../../src/components/AdminShell";
-import { loadSession, type StoredSession } from "../../../src/net/session";
+import { clearSession, loadSession, type StoredSession } from "../../../src/net/session";
 
 interface CsvError {
   row: number;
@@ -109,12 +109,18 @@ function SetupHubInner() {
       try {
         const res = await fetch(`${serverUrl}${path}`, {
           method,
+          credentials: "include",
           headers: {
             ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-            authorization: `Bearer ${session?.token ?? ""}`,
+            ...(session?.token ? { authorization: `Bearer ${session.token}` } : {}),
           },
           ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         });
+        if (res.status === 401) {
+          clearSession();
+          router.replace("/");
+          return null;
+        }
         const data = (await res.json()) as T & { message?: string };
         if (!res.ok) {
           setErrorMsg(data.message ?? `Request failed (${res.status})`);
@@ -126,7 +132,7 @@ function SetupHubInner() {
         return null;
       }
     },
-    [serverUrl, session?.token],
+    [router, serverUrl, session?.token],
   );
 
   useEffect(() => {
@@ -269,12 +275,18 @@ function SetupHubInner() {
     const csv = normalizeBulkCsv(rawCsv, kind);
     const res = await fetch(`${serverUrl}/api/admin/import/${kind}`, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        authorization: `Bearer ${session?.token ?? ""}`,
+        ...(session?.token ? { authorization: `Bearer ${session.token}` } : {}),
       },
       body: JSON.stringify({ csv, commit }),
     });
+    if (res.status === 401) {
+      clearSession();
+      router.replace("/");
+      return;
+    }
     const data = (await res.json()) as {
       validCount?: number;
       errorCount?: number;
